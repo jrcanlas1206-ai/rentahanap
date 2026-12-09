@@ -1,1 +1,0 @@
-CREATE INDEX property_import_rows_matched_property_idx ON public.property_import_rows(matched_property_id) WHERE matched_property_id IS NOT NULL;
