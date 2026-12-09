@@ -212,8 +212,6 @@ body:has(#loginPanel) .batch-status.failed{background:#fff0ef}
 @media(max-width:700px){
   .wrap{width:min(100% - 28px,1200px);padding-left:0;padding-right:0}
   .nav{flex-wrap:wrap;row-gap:8px;padding:12px 0}
-  .navlinks{display:flex!important;order:3;flex:0 0 100%;max-width:100%;overflow-x:auto;gap:17px;padding:5px 0 2px;white-space:nowrap;scrollbar-width:none}
-  .navlinks::-webkit-scrollbar{display:none}
   .navright{margin-left:auto;gap:6px}
   .navright .btn{padding:9px 11px;font-size:11px}
   .hero{padding:45px 0}
