@@ -6,7 +6,7 @@
 <meta name="description" content="Find apartments, rooms, bedspaces and homes for rent across the Philippines. Browse free, contact owners and post your rental listing.">
 <meta name="theme-color" content="#145c43">
 <meta property="og:type" content="website"><meta property="og:title" content="Rentahanap — Find a home. Not a problem."><meta property="og:description" content="Discover rental homes across the Philippines. Search free or list your property."><meta property="og:url" content="https://rentahanap.vercel.app/">
-<link rel="canonical" href="https://rentahanap.vercel.app/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://rentahanap.vercel.app/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://rentahanap.vercel.app/#organization","name":"Rentahanap","url":"https://rentahanap.vercel.app/","description":"A Philippine rental discovery marketplace helping renters find rooms, apartments, bedspaces, condominiums and houses."},{"@type":"WebSite","@id":"https://rentahanap.vercel.app/#website","url":"https://rentahanap.vercel.app/","name":"Rentahanap","description":"Find a home. Not a problem. Discover rental properties across the Philippines.","publisher":{"@id":"https://rentahanap.vercel.app/#organization"},"inLanguage":"en-PH"}]}</script>
 <style>
 :root{--g:#145c43;--g2:#1d7958;--mint:#eaf5ef;--ink:#18251f;--muted:#68766f;--line:#e4ebe6;--bg:#f7faf8;--white:#fff;--red:#b93838;--gold:#8a5b00}
@@ -53,16 +53,39 @@ main.wrap{padding-top:52px}.eyebrow-dark{display:block;color:#27805a;font-size:1
 .budget-section{margin:55px 0 46px;padding:30px;border:1px solid #deebe2;border-radius:22px;background:linear-gradient(125deg,#f0f8f2,#fff);display:grid;grid-template-columns:1fr .9fr;gap:32px;align-items:center}.budget-copy h2{font-size:28px;letter-spacing:-.9px;margin:5px 0 9px}.budget-copy p{font-size:13px;line-height:1.7;color:#63746a;max-width:470px}.budget-note{font-size:10px;line-height:1.6;color:#77857c;margin-top:15px}.budget-calculator{background:white;border:1px solid #e2ece5;border-radius:17px;padding:19px;box-shadow:0 8px 24px #193e2a09}.calc-field{display:flex;flex-direction:column;gap:6px;min-width:0}.calc-field label{font-size:9px;letter-spacing:.7px;font-weight:850;color:#758279}.calc-field input,.calc-field select{width:100%;border:1px solid #e2ebe4;border-radius:10px;padding:11px;background:#fbfdfb;color:#2c4035}.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.calc-total{background:#edf6f0;border-radius:13px;padding:15px;margin-top:15px}.calc-total span,.calc-total small{display:block;color:#64766a;font-size:10px}.calc-total strong{display:block;font-size:27px;color:#125e43;letter-spacing:-.7px;margin:4px 0}.faq-section{margin:55px 0 45px}.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.faq-grid details{background:#fff;border:1px solid #e3ece5;border-radius:13px;padding:15px 16px}.faq-grid summary{cursor:pointer;font-size:13px;font-weight:800;color:#263b2e;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq-grid summary:after{content:'＋';color:#1a714f}.faq-grid details[open] summary:after{content:'−'}.faq-grid p{font-size:12px;line-height:1.65;color:#66766d;margin:11px 0 0}.footlinks a{text-decoration:none}.footlinks a:hover{text-decoration:underline}
 @media(max-width:760px){.budget-section{grid-template-columns:1fr;gap:18px;padding:23px}.faq-grid{grid-template-columns:1fr}}
 .feature-checks{display:flex;gap:10px 18px;flex-wrap:wrap;padding:11px 13px;border:1px solid #e2ebe4;border-radius:11px;background:#fbfdfb}.feature-checks label{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:650;color:#4e6255}.feature-checks input{accent-color:#176342}
-</style>
+.view-toggle{display:flex;gap:6px}.view-toggle button{border:1px solid #dce9df;border-radius:10px;padding:9px 12px;background:#fff;color:#456052;font-size:12px;font-weight:800}.view-toggle button.active{background:#eaf5ee;color:#145d42;border-color:#b9d9c4}#rentalMap{height:500px;border:1px solid #dfe9e2;border-radius:17px;z-index:1;background:#edf4ef}.rental-map-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:end;background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px;margin:14px 0}.rental-map-tools .filter-control{flex:1;min-width:170px}.map-note{font-size:11px;color:#738178;line-height:1.55;margin:9px 2px 18px}.owner-map-wrap{grid-column:1/-1;border:1px solid #e2ebe4;border-radius:13px;padding:12px;background:#fbfdfb}#ownerLocationMap{height:250px;border-radius:10px;z-index:1;background:#edf4ef}.owner-map-controls{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:9px}.map-privacy{display:flex;gap:8px;align-items:center;font-size:11px;color:#53645a;margin-top:9px}.map-popup-title{font-weight:850;color:#183b2b}.map-popup-price{font-weight:850;color:#126044;margin:4px 0}@media(max-width:600px){#rentalMap{height:390px}#ownerLocationMap{height:220px}}</style>
+<link rel="stylesheet" href="/assets/css/premium.css">
 <script type="module">
 window.supabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient}) => {
   window.supabaseClient = createClient('https://negpzbenqxcosmsmhfzx.supabase.co','sb_publishable__5AGM2PrnxXHKj-rUxoKqw_gQ8zQ7dm');
   return window.supabaseClient;
 }).catch(error => { console.error(error); throw error; });
 </script>
+
+<style id="rentahanap-chat-styles">
+#rentahanapChatLauncher{position:fixed;right:22px;bottom:22px;z-index:80;border:0;border-radius:999px;background:#105f45;color:#fff;padding:14px 18px;font-weight:800;box-shadow:0 10px 30px #0b382b45;display:flex;align-items:center;gap:9px}
+#rentahanapChatLauncher:hover{background:#197a58}
+#rentahanapChatPanel{display:none;position:fixed;right:22px;bottom:84px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 112px));z-index:81;background:#fff;border:1px solid #dce9df;border-radius:20px;box-shadow:0 24px 75px #071e1450;overflow:hidden;flex-direction:column}
+#rentahanapChatPanel.open{display:flex}
+.rhc-head{background:linear-gradient(120deg,#103f30,#176a4b);color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rhc-head strong{display:block;font-size:15px}.rhc-head small{display:block;color:#d4e9dc;font-size:11px;margin-top:3px}
+.rhc-close{border:0;background:#ffffff20;color:white;border-radius:50%;width:32px;height:32px;font-size:19px}
+#rentahanapChatMessages{flex:1;overflow:auto;padding:15px;background:#f7faf8;display:flex;flex-direction:column;gap:10px}
+.rhc-bubble{max-width:88%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.rhc-bubble.assistant{align-self:flex-start;background:white;border:1px solid #e3ece5;color:#263b2f;border-bottom-left-radius:5px}
+.rhc-bubble.user{align-self:flex-end;background:#e7f4eb;color:#164d36;border-bottom-right-radius:5px}
+.rhc-compose{padding:12px;border-top:1px solid #e6eee8;background:white}
+.rhc-compose form{display:flex;gap:8px;align-items:flex-end}
+#rentahanapChatInput{flex:1;min-width:0;max-height:110px;resize:vertical;border:1px solid #dce8df;border-radius:12px;padding:11px;font:inherit;font-size:13px}
+#rentahanapChatInput:focus{outline:0;border-color:#71ad89;box-shadow:0 0 0 3px #e5f3e9}
+#rentahanapChatSend{border:0;border-radius:11px;background:#105f45;color:white;padding:11px 14px;font-weight:800}
+#rentahanapChatSend:disabled{opacity:.55;cursor:wait}
+.rhc-quick{display:flex;gap:6px;overflow-x:auto;margin-bottom:9px;padding-bottom:3px}.rhc-quick button{white-space:nowrap;border:1px solid #dce8df;background:#f5faf6;color:#176044;border-radius:18px;padding:6px 9px;font-size:10px;font-weight:750}.rhc-link{display:inline-block;margin:8px 7px 0 0;color:#126044;font-size:12px;font-weight:800;text-decoration:underline}.rhc-note{text-align:center;color:#7a887f;font-size:10px;margin-top:8px}
+@media(max-width:560px){#rentahanapChatLauncher{right:14px;bottom:14px;padding:13px 15px}#rentahanapChatPanel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(600px,calc(100dvh - 88px))}}
+</style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#" style="text-decoration:none"><span class="logo">⌂</span>Rentahanap</a><nav class="navlinks"><a href="#rentals">Find a rental</a><a href="#browseLocations">Locations</a><a href="#how">How it works</a><a href="#rentalBudget">Move-in calculator</a><a href="#faq">FAQs</a></nav><div class="navright"><button class="btn line small" id="accountBtn" onclick="openAccount()">Log in / Sign up</button><button class="btn small" onclick="startPosting()">＋ List property</button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#" style="text-decoration:none"><span class="logo">⌂</span>Rentahanap</a><nav class="navlinks"><a href="#rentals">Find a rental</a><a href="/map.html">Map view</a><a href="#browseLocations">Locations</a><a href="#how">How it works</a><a href="#rentalBudget">Move-in calculator</a><a href="#faq">FAQs</a></nav><div class="navright"><button class="btn line small" id="accountBtn" onclick="openAccount()">Log in / Sign up</button><button class="btn small" onclick="startPosting()">＋ List property</button></div></div></header>
 <section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">A better way to find a place in the Philippines</div><h1>Find a home.<br>Not a problem.</h1><p>Search rooms, apartments, bedspaces and homes across the Philippines. Browse for free, connect with property owners and share your own rental listing.</p><div class="hero-note">🛡️ Clear listing status &nbsp; · &nbsp; ₱0 renter browsing fee &nbsp; · &nbsp; Nationwide search</div></div><div class="searchbox"><h3>Where are you looking?</h3><div class="fields"><div class="field full"><label>LOCATION</label><input id="heroLocation" placeholder="City, province or barangay"></div><div class="field"><label>PROPERTY TYPE</label><select id="heroType"><option value="">Any type</option><option>Apartment</option><option>Room</option><option>Bedspace</option><option>Dormitory</option><option>Condo</option><option>House</option></select></div><div class="field"><label>MAX MONTHLY BUDGET</label><select id="heroBudget"><option value="">Any budget</option><option value="5000">₱5,000</option><option value="10000">₱10,000</option><option value="15000">₱15,000</option><option value="20000">₱20,000</option><option value="30000">₱30,000</option><option value="50000">₱50,000</option></select></div></div><button class="btn" onclick="searchFromHero()">Search rentals →</button></div></div></section>
 <div class="truststrip"><div class="wrap trustitems"><div class="trustitem"><div class="trusticon">✓</div><div><b>Listings reviewed before publishing</b><span>New owner submissions start as pending</span></div></div><div class="trustitem"><div class="trusticon">₱</div><div><b>Free renter access</b><span>No fee to browse or send an inquiry</span></div></div><div class="trustitem"><div class="trusticon">⚑</div><div><b>Community reporting</b><span>Report suspicious rental activity</span></div></div></div></div>
 <main class="wrap" id="rentals"><div class="sectionhead"><div><span class="eyebrow-dark">YOUR NEXT PLACE STARTS HERE</span><h2>Explore places to call home</h2><p>Real rental listings submitted by property owners and authorized providers.</p></div><button class="btn light" onclick="startPosting()">＋ List your property</button></div>
@@ -79,8 +102,9 @@ window.supabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-j
 <div class="filter-control"><label for="filterSort">SORT BY</label><select id="filterSort" onchange="renderListings()"><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="oldest">Oldest first</option></select></div>
 </div>
 <div class="popular-searches"><span>Popular searches</span><button onclick="quickLocation('Taguig')">Taguig</button><button onclick="quickLocation('Makati')">Makati</button><button onclick="quickLocation('Quezon City')">Quezon City</button><button onclick="quickLocation('Angeles City')">Angeles City</button><button onclick="quickLocation('Cebu City')">Cebu City</button><button onclick="quickLocation('Davao City')">Davao City</button></div>
-<div class="resultsbar"><div class="results" id="resultCount">Loading listings…</div><button class="saved-filter" id="savedOnlyBtn" onclick="toggleSavedOnly()">♡ Saved on this device</button></div>
+<div class="resultsbar"><div class="results" id="resultCount">Loading listings…</div><div class="view-toggle"><button id="listViewBtn" class="active" onclick="setRentalView('list')">☷ List</button><button id="mapViewBtn" onclick="setRentalView('map')">⌖ Map</button></div><button class="saved-filter" id="savedOnlyBtn" onclick="toggleSavedOnly()">♡ Saved on this device</button></div>
 <div class="cards" id="listingGrid"><div class="empty">Loading current rental listings…</div></div>
+<section id="rentalMapPanel" class="hidden"><div class="rental-map-tools"><div class="filter-control"><label for="commuteDestination">WORK / DESTINATION</label><input id="commuteDestination" placeholder="Enter workplace, school or destination"></div><div class="filter-control" style="max-width:180px"><label for="commuteMode">TRAVEL MODE</label><select id="commuteMode"><option value="transit">Public transport</option><option value="driving">Driving</option><option value="walking">Walking</option><option value="bicycling">Cycling</option></select></div><button class="btn small" onclick="openDirectionsForFirst()">Directions from first result</button></div><div id="rentalMap" aria-label="Map of approved rental listings"></div><p class="map-note" id="rentalMapNote">Select a pin to view rental details and directions.</p></section>
 
 <section class="location-section" id="browseLocations"><div class="sectionhead"><div><span class="eyebrow-dark">EXPLORE THE PHILIPPINES</span><h2>Browse popular locations</h2><p>Start with a city or area you're interested in.</p></div></div><div class="location-grid">
 <button class="location-tile" onclick="quickLocation('Metro Manila')"><span class="location-icon">⌖</span><b>Metro Manila</b><small>Explore the capital region</small></button>
@@ -119,7 +143,7 @@ window.supabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-j
 <div class="field full"><label>AMENITIES (SEPARATE WITH COMMAS)</label><input id="postAmenities" maxlength="500" placeholder="e.g. Swimming pool, gym, elevator, CCTV"></div>
 <div class="field full"><label>HOUSE RULES</label><textarea id="postHouseRules" rows="2" maxlength="1500" placeholder="e.g. No smoking, visitors until 10 PM"></textarea></div>
 <div class="field full"><label>PROPERTY FEATURES</label><div class="feature-checks"><label><input type="checkbox" id="postUtilities"> Utilities included</label><label><input type="checkbox" id="postParking"> Parking available</label><label><input type="checkbox" id="postPets"> Pet-friendly</label><label><input type="checkbox" id="postInternet"> Internet available</label><label><input type="checkbox" id="postAC"> Air conditioning</label></div></div>
-<div class="field full"><label>FULL ADDRESS (OPTIONAL)</label><input id="postAddress" maxlength="250" placeholder="Street / building / nearby landmark"></div><div class="field full"><label>DESCRIPTION *</label><textarea id="postDescription" rows="4" maxlength="3000" placeholder="Describe the property, inclusions, house rules, payment terms and viewing arrangements."></textarea></div><div class="field full"><label>PROPERTY PHOTOS (UP TO 6, JPG / PNG / WEBP, 5 MB EACH)</label><input id="postPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="tiny">Upload only photos you own or are authorized to share. Photos are publicly viewable on approved listings.</span></div></div>
+<div class="field full"><label>FULL ADDRESS (OPTIONAL)</label><input id="postAddress" maxlength="250" placeholder="Street / building / nearby landmark"></div><div class="field full"><label>MAP LOCATION (OPTIONAL)</label><div class="owner-map-wrap"><p class="tiny">Click the map to place a pin. You can use your device location and adjust the pin. Approximate pins are recommended to protect your privacy.</p><div id="ownerLocationMap"></div><div class="owner-map-controls"><button type="button" class="btn light small" onclick="useDeviceLocation()">◎ Use my location</button><button type="button" class="btn line small" onclick="clearOwnerPin()">Clear pin</button><span id="ownerMapCoordinates" class="tiny">No map pin selected</span></div><label class="map-privacy"><input type="checkbox" id="postExactLocation"> Publish exact property location</label></div><input type="hidden" id="postMapLatitude"><input type="hidden" id="postMapLongitude"></div><div class="field full"><label>DESCRIPTION *</label><textarea id="postDescription" rows="4" maxlength="3000" placeholder="Describe the property, inclusions, house rules, payment terms and viewing arrangements."></textarea></div><div class="field full"><label>PROPERTY PHOTOS (UP TO 6, JPG / PNG / WEBP, 5 MB EACH)</label><input id="postPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="tiny">Upload only photos you own or are authorized to share. Photos are publicly viewable on approved listings.</span></div></div>
 <button class="btn full" onclick="submitListing()">Submit listing for review</button><div class="msg" id="postMessage"></div></div></div>
 
 <div class="modalback" id="listingDetailModal"><div class="modal wide detail-modal"><div class="modalhead"><div><span class="eyebrow-dark">PROPERTY DETAILS</span><h2 id="detailTitle">Rental property</h2></div><button class="close" onclick="closeListingDetail()">×</button></div><div id="listingDetailContent"></div></div></div>
@@ -127,10 +151,10 @@ window.supabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-j
 
 <div class="modalback" id="reportModal"><div class="modal"><div class="modalhead"><h2>Report a listing</h2><button class="close" onclick="closeModal('reportModal')">×</button></div><p id="reportListingName" class="notice"></p><div class="field"><label>REASON</label><select id="reportReason"><option>Fake property or misleading photos</option><option>Person pretending to be the owner</option><option>Asked for deposit before viewing</option><option>Hidden or excessive finder fee</option><option>Property unavailable or already occupied</option><option>Suspicious payment request</option><option>Other concern</option></select></div><div class="field"><label>DETAILS</label><textarea id="reportDetails" rows="3" maxlength="2000" placeholder="Describe what happened. Do not include sensitive personal information."></textarea></div><button class="btn full" onclick="sendReport()">Submit report</button><div class="msg" id="reportMessage"></div></div></div>
 
-<div class="modalback" id="dashboardModal"><div class="modal wide"><div class="modalhead"><div><h2>My Rentahanap</h2><p class="tiny" id="dashEmail"></p></div><button class="close" onclick="closeModal('dashboardModal')">×</button></div><div class="inline" style="margin-bottom:14px"><button class="btn small" onclick="refreshDashboard()">Refresh dashboard</button><button class="btn line small" onclick="signOut()">Log out</button></div><div class="dashgrid"><div class="dashbox"><h3>My property listings</h3><div id="myListings">Loading…</div></div><div class="dashbox"><h3>Inquiries about my properties</h3><div id="myInquiries">Loading…</div></div><div class="dashbox"><h3>My sent inquiries</h3><div id="sentInquiries">Loading…</div></div><div class="dashbox"><h3>My reports</h3><div id="myReports">Loading…</div></div></div></div></div>
+<div class="modalback" id="dashboardModal"><div class="modal wide"><div class="modalhead"><div><span class="eyebrow-dark">YOUR ACCOUNT</span><h2 id="dashGreeting">My Rentahanap</h2><p class="tiny" id="dashEmail"></p></div><button class="close" onclick="closeModal('dashboardModal')">×</button></div><div class="inline" style="margin-bottom:14px"><button class="btn light small hidden" id="adminDashboardBtn" onclick="window.location.href='/admin.html'">⚙ Admin dashboard</button><button class="btn small" onclick="refreshDashboard()">Refresh dashboard</button><button class="btn line small" onclick="signOut()">Log out</button></div><div class="dashgrid"><div class="dashbox"><h3>My property listings</h3><div id="myListings">Loading…</div></div><div class="dashbox"><h3>Inquiries about my properties</h3><div id="myInquiries">Loading…</div></div><div class="dashbox"><h3>My sent inquiries</h3><div id="sentInquiries">Loading…</div></div><div class="dashbox"><h3>My reports</h3><div id="myReports">Loading…</div></div></div></div></div>
 
 <script>
-let supabase, currentUser=null, listings=[], activeListing=null, authMode='login', remoteFavoriteIds=new Set(), remoteFavoritesLoaded=false;
+let supabase, currentUser=null, currentProfile=null, listings=[], activeListing=null, authMode='login', remoteFavoriteIds=new Set(), remoteFavoritesLoaded=false, rentalMap=null, rentalMapMarkers=[], ownerPickerMap=null, ownerPickerMarker=null, leafletPromise=null, rentalView='list';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH');
@@ -142,7 +166,24 @@ async function init(){
  try{supabase=await window.supabaseReady;const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;await updateAccountUI();await loadListings();await syncFavorites();calculateMoveIn();renderListings();supabase.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;await updateAccountUI();await syncFavorites();renderListings();});}
  catch(e){console.error(e);$('resultCount').textContent='Could not connect to the listings service.';$('listingGrid').innerHTML='<div class="empty">The listings service is temporarily unavailable. Please refresh in a moment.</div>';}
 }
-async function updateAccountUI(){const b=$('accountBtn');if(b)b.textContent=currentUser?'My account':'Log in / Sign up';const saved=$('savedOnlyBtn');if(saved)saved.textContent=showSavedOnly?'♥ Showing saved':(currentUser?'♡ Saved properties':'♡ Saved on this device');}
+async function updateAccountUI(){
+ const b=$('accountBtn'),adminButton=$('adminDashboardBtn'),greeting=$('dashGreeting'),emailLine=$('dashEmail');
+ currentProfile=null;
+ if(currentUser){
+  try{const {data,error}=await supabase.from('profiles').select('full_name,role').eq('id',currentUser.id).maybeSingle();if(!error)currentProfile=data||null}catch(e){console.warn('Could not load account profile:',e)}
+  const name=currentProfile?.full_name||currentUser.user_metadata?.full_name||currentUser.email?.split('@')[0]||'there';
+  if(b)b.textContent='My account';
+  if(greeting)greeting.textContent='Hello, '+name+'!';
+  if(emailLine)emailLine.textContent=currentUser.email||'';
+  if(adminButton)adminButton.classList.toggle('hidden',currentProfile?.role!=='admin');
+ }else{
+  if(b)b.textContent='Log in / Sign up';
+  if(greeting)greeting.textContent='My Rentahanap';
+  if(emailLine)emailLine.textContent='';
+  if(adminButton)adminButton.classList.add('hidden');
+ }
+ const saved=$('savedOnlyBtn');if(saved)saved.textContent=showSavedOnly?'♥ Showing saved':(currentUser?'♡ Saved properties':'♡ Saved on this device');
+}
 async function syncFavorites(){
  if(!currentUser){remoteFavoriteIds=new Set();remoteFavoritesLoaded=false;return}
  try{
@@ -155,6 +196,18 @@ async function syncFavorites(){
  }catch(e){console.warn('Could not sync saved properties:',e);remoteFavoritesLoaded=false}
 }
 
+function loadLeaflet(){if(window.L)return Promise.resolve(window.L);if(leafletPromise)return leafletPromise;leafletPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>resolve(window.L);s.onerror=()=>reject(new Error('Map library could not load.'));document.head.appendChild(s)});return leafletPromise}
+function mapFilteredItems(){const loc=($('filterLocation').value||'').toLowerCase().trim(),type=$('filterType').value,budget=Number($('filterBudget').value||0);return listings.filter(x=>(!loc||[x.title,x.city,x.province,x.barangay].filter(Boolean).join(' ').toLowerCase().includes(loc))&&(!type||x.property_type===type)&&(!budget||Number(x.monthly_rent)<=budget)&&(!showSavedOnly||isSaved(x.id)))}
+function setRentalView(v){rentalView=v;$('listingGrid').classList.toggle('hidden',v!=='list');$('rentalMapPanel').classList.toggle('hidden',v!=='map');$('listViewBtn').classList.toggle('active',v==='list');$('mapViewBtn').classList.toggle('active',v==='map');if(v==='map')renderRentalMap(mapFilteredItems()).then(()=>setTimeout(()=>rentalMap.invalidateSize(),100)).catch(e=>$('rentalMapNote').textContent=e.message)}
+function popupDirectionUrl(x){const dest=$('commuteDestination').value.trim(),origin=x.map_latitude+','+x.map_longitude;if(!dest)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([x.title,x.city,x.province].filter(Boolean).join(', '));return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dest)+'&travelmode='+encodeURIComponent($('commuteMode').value)}
+async function renderRentalMap(data){const L=await loadLeaflet();if(!rentalMap){rentalMap=L.map('rentalMap').setView([14.5995,120.9842],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(rentalMap)}rentalMapMarkers.forEach(m=>m.remove());rentalMapMarkers=[];const pins=data.filter(x=>x.map_latitude!=null&&x.map_longitude!=null);pins.forEach(x=>{const m=L.marker([Number(x.map_latitude),Number(x.map_longitude)]).addTo(rentalMap);const box=document.createElement('div'),title=document.createElement('div'),price=document.createElement('div'),place=document.createElement('div'),privacy=document.createElement('div'),link=document.createElement('a');title.className='map-popup-title';title.textContent=x.title;price.className='map-popup-price';price.textContent=peso(x.monthly_rent)+' / month';place.textContent=[x.barangay,x.city,x.province].filter(Boolean).join(', ');privacy.textContent=x.map_location_precision==='exact'?'Exact pin':'Approximate area pin';link.href=popupDirectionUrl(x);link.target='_blank';link.rel='noopener';link.textContent='Open directions ↗';box.append(title,price,place,privacy,link);m.bindPopup(box);rentalMapMarkers.push(m)});if(pins.length)rentalMap.fitBounds(L.featureGroup(rentalMapMarkers).getBounds().pad(.18),{maxZoom:14});else rentalMap.setView([14.5995,120.9842],6);$('rentalMapNote').textContent=pins.length+' of '+data.length+' filtered listings have map pins. Listings without coordinates will not appear on the map. Approximate pins protect exact property locations. Google Maps calculates route options and travel times.'}
+function openDirectionsForFirst(){const x=mapFilteredItems().find(x=>x.map_latitude!=null&&x.map_longitude!=null)||mapFilteredItems()[0],dest=$('commuteDestination').value.trim();if(!x||!dest){alert(!x?'No matching rentals.':'Enter your work or destination first.');return}const origin=x.map_latitude!=null?x.map_latitude+','+x.map_longitude:[x.address,x.barangay,x.city,x.province].filter(Boolean).join(', ');window.open('https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dest)+'&travelmode='+encodeURIComponent($('commuteMode').value),'_blank','noopener')}
+async function initOwnerMap(){try{const L=await loadLeaflet();if(!ownerPickerMap){ownerPickerMap=L.map('ownerLocationMap').setView([14.5995,120.9842],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(ownerPickerMap);ownerPickerMap.on('click',e=>setOwnerPin(e.latlng.lat,e.latlng.lng))}setTimeout(()=>ownerPickerMap.invalidateSize(),120)}catch(e){$('ownerMapCoordinates').textContent=e.message}}
+function setOwnerPin(lat,lon){$('postMapLatitude').value=lat.toFixed(7);$('postMapLongitude').value=lon.toFixed(7);if(ownerPickerMap){if(ownerPickerMarker)ownerPickerMarker.setLatLng([lat,lon]);else ownerPickerMarker=window.L.marker([lat,lon],{draggable:true}).addTo(ownerPickerMap);ownerPickerMarker.off('dragend').on('dragend',e=>{const p=e.target.getLatLng();setOwnerPin(p.lat,p.lng)})}$('ownerMapCoordinates').textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · '+($('postExactLocation').checked?'Exact':'Approximate')}
+function clearOwnerPin(){$('postMapLatitude').value='';$('postMapLongitude').value='';if(ownerPickerMarker){ownerPickerMap.removeLayer(ownerPickerMarker);ownerPickerMarker=null}$('ownerMapCoordinates').textContent='No map pin selected'}
+function useDeviceLocation(){if(!navigator.geolocation){alert('Location is not supported.');return}$('ownerMapCoordinates').textContent='Finding location…';navigator.geolocation.getCurrentPosition(p=>{setOwnerPin(p.coords.latitude,p.coords.longitude);ownerPickerMap.setView([p.coords.latitude,p.coords.longitude],16)},e=>$('ownerMapCoordinates').textContent='Could not get location: '+e.message,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+
+function useListingLocation(){if(!navigator.geolocation){alert('Location is not supported by this browser.');return}navigator.geolocation.getCurrentPosition(p=>{$('postMapLatitude').value=p.coords.latitude.toFixed(7);$('postMapLongitude').value=p.coords.longitude.toFixed(7);$('postExactLocation').checked=true;alert('Your current coordinates were added. These are exact coordinates; uncheck the exact-location option only if you replace them with an approximate area pin.')},e=>alert('Could not get your location: '+e.message),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
 function openAccount(){if(currentUser){openModal('dashboardModal');refreshDashboard()}else{setAuthMode('login');openModal('accountModal')}}
 
 function toggleFacebookImport(){const panel=$('facebookImportPanel');panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))$('facebookPostText').focus()}
@@ -182,7 +235,7 @@ function importFacebookPost(){
  const filled=[title&&'title',amount>0&&'monthly rent',typeMatch&&'property type',city&&'city',province&&'province',barangay&&'barangay',beds&&'bedrooms',baths&&'bathrooms'].filter(Boolean);
  $('facebookImportMessage').textContent='Pre-filled: '+(filled.length?filled.join(', '):'description only')+'. Please review and complete any missing required fields. Add your property photos separately.';
 }
-function startPosting(){if(!currentUser){setAuthMode('signup');openModal('accountModal');showMsg('authMessage','Create a free account first. You can then submit your property for review.');return}clearMsg('postMessage');openModal('postModal')}
+function startPosting(){if(!currentUser){setAuthMode('signup');openModal('accountModal');showMsg('authMessage','Create a free account first. You can then submit your property for review.');return}clearMsg('postMessage');openModal('postModal');setTimeout(initOwnerMap,180)}
 function setAuthMode(mode){authMode=mode;$('signupFields').classList.toggle('hidden',mode!=='signup');$('accountTitle').textContent=mode==='signup'?'Create your free account':'Welcome back';$('authSubmit').textContent=mode==='signup'?'Create account':'Log in';$('loginTab').className=mode==='login'?'btn':'btn light';$('signupTab').className=mode==='signup'?'btn':'btn light';$('authPassword').autocomplete=mode==='signup'?'new-password':'current-password';clearMsg('authMessage')}
 async function submitAuth(){
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
@@ -191,7 +244,7 @@ async function submitAuth(){
  try{
   if(authMode==='signup'){
    const name=$('authName').value.trim();if(!name){showMsg('authMessage','Please enter your full name.','err');return}
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone:$('authPhone').value.trim(),role:$('authRole').value}}});
+   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/',data:{full_name:name,phone:$('authPhone').value.trim(),role:$('authRole').value}}});
    if(error)throw error;
    if(data.session){currentUser=data.user;closeModal('accountModal');updateAccountUI();showMsg('postMessage','Account created. You can now submit a rental listing.');openModal('postModal')}
    else showMsg('authMessage','Account created. Please check your email for the confirmation link, then return here to log in.');
@@ -227,14 +280,14 @@ function quickLocation(location){$('filterLocation').value=location;$('rentals')
 function clearFilters(){['filterLocation','filterType','filterBudget','filterBedrooms','filterBathrooms','filterFurnishing'].forEach(id=>$(id).value='');$('filterSort').value='newest';showSavedOnly=false;$('savedOnlyBtn').classList.remove('active');$('savedOnlyBtn').textContent=currentUser?'♡ Saved properties':'♡ Saved on this device';syncCategory();renderListings()}
 async function loadListings(){
  $('listingGrid').innerHTML='<div class="empty">Loading real rental listings…</div>';
- const {data,error}=await supabase.from('properties').select('id,owner_id,title,description,property_type,monthly_rent,city,province,barangay,address,bedrooms,bathrooms,verification_status,furnishing,available_from,deposit_amount,minimum_lease_months,floor_area_sqm,advance_months,amenities,house_rules,utilities_included,parking_available,pet_friendly,internet_available,air_conditioning,rental_duration,listing_provider_type,source_name,expires_at,created_at').eq('status','approved').order('created_at',{ascending:false});
+ const {data,error}=await supabase.from('properties').select('id,owner_id,title,description,property_type,monthly_rent,city,province,barangay,address,map_latitude,map_longitude,map_location_precision,bedrooms,bathrooms,verification_status,furnishing,available_from,deposit_amount,minimum_lease_months,floor_area_sqm,advance_months,amenities,house_rules,utilities_included,parking_available,pet_friendly,internet_available,air_conditioning,rental_duration,listing_provider_type,source_name,expires_at,created_at').eq('status','approved').order('created_at',{ascending:false});
  if(error){console.error(error);$('resultCount').textContent='Unable to load listings';$('listingGrid').innerHTML='<div class="empty">We could not load listings. Please refresh the page.</div>';return}
  listings=(data||[]).map(x=>({...x,photos:[]}));
  if(listings.length){const ids=listings.map(x=>x.id);const {data:photos,error:photoError}=await supabase.from('property_images').select('property_id,storage_path').in('property_id',ids).order('created_at',{ascending:true});if(!photoError){for(const p of photos||[]){const item=listings.find(x=>x.id===p.property_id);if(item){const url=supabase.storage.from('property-photos').getPublicUrl(p.storage_path).data.publicUrl;item.photos.push(url);if(!item.photo)item.photo=url}}}}
  renderListings();
  if(location.hash.startsWith('#property=')){const id=location.hash.slice('#property='.length);if(listings.some(x=>x.id===id))openListingDetail(id,false)}
 }
-function renderListings(){
+function renderListingsOriginal(){
  const loc=($('filterLocation').value||'').toLowerCase().trim(),type=$('filterType').value,budget=Number($('filterBudget').value||0),beds=$('filterBedrooms').value,baths=$('filterBathrooms').value,furnishing=$('filterFurnishing').value,sort=$('filterSort').value;
  let data=listings.filter(x=>(!loc||([x.title,x.city,x.province,x.barangay].filter(Boolean).join(' ').toLowerCase().includes(loc)))&&(!type||x.property_type===type)&&(!budget||Number(x.monthly_rent)<=budget)&&(!beds||Number(x.bedrooms||0)>=Number(beds))&&(!baths||Number(x.bathrooms||0)>=Number(baths))&&(!furnishing||x.furnishing===furnishing)&&(!showSavedOnly||isSaved(x.id)));
  data.sort((a,b)=>sort==='price-low'?Number(a.monthly_rent)-Number(b.monthly_rent):sort==='price-high'?Number(b.monthly_rent)-Number(a.monthly_rent):sort==='oldest'?new Date(a.created_at)-new Date(b.created_at):new Date(b.created_at)-new Date(a.created_at));
@@ -261,7 +314,7 @@ async function submitListing(){
  if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024)){showMsg('postMessage','Each photo must be JPG, PNG or WEBP and no larger than 5 MB.','err');return}
  const button=$('postModal').querySelector('button.btn.full');button.disabled=true;button.textContent='Submitting…';
  try{
-  const row={owner_id:currentUser.id,title,description,property_type:$('postType').value,listing_provider_type:$('postProviderType').value,monthly_rent:price,city,province,barangay:$('postBarangay').value.trim()||null,address:$('postAddress').value.trim()||null,bedrooms:Number($('postBedrooms').value||0),bathrooms:Number($('postBathrooms').value||0),status:'pending',verification_status:'unverified',furnishing:$('postFurnishing').value||null,available_from:$('postAvailable').value||null,deposit_amount:$('postDeposit').value?Number($('postDeposit').value):null,minimum_lease_months:$('postLease').value?Number($('postLease').value):null,floor_area_sqm:$('postFloorArea').value?Number($('postFloorArea').value):null,advance_months:$('postAdvance').value?Number($('postAdvance').value):null,rental_duration:$('postDuration').value||null,amenities:$('postAmenities').value.split(',').map(x=>x.trim()).filter(Boolean),house_rules:$('postHouseRules').value.trim()||null,utilities_included:$('postUtilities').checked,parking_available:$('postParking').checked,pet_friendly:$('postPets').checked,internet_available:$('postInternet').checked,air_conditioning:$('postAC').checked};
+  const row={owner_id:currentUser.id,title,description,property_type:$('postType').value,listing_provider_type:$('postProviderType').value,monthly_rent:price,city,province,barangay:$('postBarangay').value.trim()||null,address:$('postAddress').value.trim()||null,map_latitude:$('postMapLatitude').value?Number($('postMapLatitude').value):null,map_longitude:$('postMapLongitude').value?Number($('postMapLongitude').value):null,map_location_precision:$('postExactLocation').checked?'exact':'approximate',bedrooms:Number($('postBedrooms').value||0),bathrooms:Number($('postBathrooms').value||0),status:'pending',verification_status:'unverified',furnishing:$('postFurnishing').value||null,available_from:$('postAvailable').value||null,deposit_amount:$('postDeposit').value?Number($('postDeposit').value):null,minimum_lease_months:$('postLease').value?Number($('postLease').value):null,floor_area_sqm:$('postFloorArea').value?Number($('postFloorArea').value):null,advance_months:$('postAdvance').value?Number($('postAdvance').value):null,rental_duration:$('postDuration').value||null,amenities:$('postAmenities').value.split(',').map(x=>x.trim()).filter(Boolean),house_rules:$('postHouseRules').value.trim()||null,utilities_included:$('postUtilities').checked,parking_available:$('postParking').checked,pet_friendly:$('postPets').checked,internet_available:$('postInternet').checked,air_conditioning:$('postAC').checked};
   const {data,error}=await supabase.from('properties').insert(row).select('id').single();if(error)throw error;
   for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split('.').pop().toLowerCase(),path=currentUser.id+'/'+data.id+'/'+Date.now()+'-'+i+'.'+ext;const up=await supabase.storage.from('property-photos').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;const rec=await supabase.from('property_images').insert({property_id:data.id,owner_id:currentUser.id,storage_path:path});if(rec.error)throw rec.error}
   showMsg('postMessage','Your listing has been saved and submitted for review. It will appear publicly after an administrator approves it. You can track it in My account.');$('postTitle').value='';$('postDescription').value='';$('postPhotos').value='';await refreshDashboard();
@@ -286,8 +339,111 @@ async function refreshDashboard(){if(!currentUser)return;$('dashEmail').textCont
 }
 async function replyToInquiry(id){const reply=$('reply-'+id).value.trim();if(reply.length<2){alert('Please enter a reply.');return}const {error}=await supabase.from('inquiries').update({owner_reply:reply,status:'replied',replied_at:new Date().toISOString()}).eq('id',id);if(error)alert(error.message);else refreshDashboard()}
 async function markInquiryRead(id){const {error}=await supabase.from('inquiries').update({status:'read'}).eq('id',id);if(error)alert(error.message);else refreshDashboard()}
+function renderListings(){renderListingsOriginal();if(rentalView==='map')renderRentalMap(mapFilteredItems()).catch(e=>$('rentalMapNote').textContent=e.message)}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('listingDetailModal')?.classList.contains('show'))closeListingDetail();else document.querySelectorAll('.modalback.show').forEach(m=>m.classList.remove('show'))}});
 document.querySelectorAll('.modalback').forEach(back=>back.addEventListener('click',e=>{if(e.target===back){if(back.id==='listingDetailModal')closeListingDetail();else back.classList.remove('show')}}));
-init();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+</script>
+
+<button id="rentahanapChatLauncher" type="button" onclick="toggleRentahanapChat()" aria-controls="rentahanapChatPanel" aria-expanded="false">⌂ Rental help</button>
+<section id="rentahanapChatPanel" aria-label="Rentahanap rental help chatbot">
+ <div class="rhc-head"><div><strong>Rentahanap Help Desk</strong><small>Automated rental guide · Philippines</small></div><button class="rhc-close" type="button" onclick="toggleRentahanapChat(false)" aria-label="Close chat">×</button></div>
+ <div id="rentahanapChatMessages" role="log" aria-live="polite"></div>
+ <div class="rhc-compose">
+  <div class="rhc-quick"><button type="button" onclick="sendRentahanapQuick('Show apartments under ₱10,000')">Under ₱10k</button><button type="button" onclick="sendRentahanapQuick('How do I check commute routes?')">Commute map</button><button type="button" onclick="sendRentahanapQuick('How can I post my property?')">Post a property</button></div>
+  <form onsubmit="sendRentahanapChat(event)"><textarea id="rentahanapChatInput" rows="1" maxlength="500" placeholder="Type your rental question…" aria-label="Your message"></textarea><button id="rentahanapChatSend" type="submit">Send</button></form>
+  <div class="rhc-note">Automated help using Rentahanap listings and guides. Not a live agent.</div>
+ </div>
+</section>
+<script>
+function addRentahanapChatBubble(role,text,links=[]){
+ const box=document.createElement('div');box.className='rhc-bubble '+role;
+ const paragraph=document.createElement('div');paragraph.textContent=text;box.appendChild(paragraph);
+ for(const item of links){
+  const link=document.createElement('a');link.href=item.href;link.textContent=item.label;link.className='rhc-link';
+  if(item.external){link.target='_blank';link.rel='noopener noreferrer'}
+  box.appendChild(link);
+ }
+ document.getElementById('rentahanapChatMessages').appendChild(box);
+ const area=document.getElementById('rentahanapChatMessages');area.scrollTop=area.scrollHeight;
+}
+function toggleRentahanapChat(force){
+ const panel=document.getElementById('rentahanapChatPanel'),button=document.getElementById('rentahanapChatLauncher');
+ const open=typeof force==='boolean'?force:!panel.classList.contains('open');
+ panel.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));
+ if(open&&!panel.dataset.welcomed){
+  panel.dataset.welcomed='true';
+  addRentahanapChatBubble('assistant','Hello! Welcome to Rentahanap. I can help you browse available rentals, check budgets, understand listing details and find your way to the map. What are you looking for?');
+  document.getElementById('rentahanapChatInput').focus();
+ }
+}
+function sendRentahanapQuick(message){
+ const input=document.getElementById('rentahanapChatInput');input.value=message;
+ sendRentahanapChat({preventDefault(){},target:input.form});
+}
+function rentahanapBudgetFromMessage(message){
+ const match=message.match(/(?:₱|php)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/i);
+ if(!match)return null;
+ let value=Number(match[1].replace(/,/g,''));if(match[2])value*=1000;
+ return Number.isFinite(value)&&value>=1000?value:null;
+}
+function rentahanapTypeFromMessage(message){
+ const m=message.toLowerCase();
+ if(/\b(bedspace|dorm)\b/.test(m))return 'bedspace';
+ if(/\b(condo|condominium)\b/.test(m))return 'condo';
+ if(/\b(room|boarding)\b/.test(m))return 'room';
+ if(/\b(house|townhouse)\b/.test(m))return 'house';
+ if(/\b(apartment|flat)\b/.test(m))return 'apartment';
+ return '';
+}
+function rentahanapFindMatches(message){
+ const m=message.toLowerCase(),budget=rentahanapBudgetFromMessage(message),type=rentahanapTypeFromMessage(message);
+ const all=Array.isArray(listings)?listings.filter(x=>String(x.status||'approved').toLowerCase()==='approved'):[];
+ const locationWords=all.flatMap(x=>[x.barangay,x.city,x.province]).filter(Boolean);
+ const location=locationWords.find(value=>m.includes(String(value).toLowerCase()));
+ let matches=all.filter(x=>(!budget||Number(x.monthly_rent)<=budget)&&(!type||String(x.property_type||'').toLowerCase().includes(type))&&(!location||[x.barangay,x.city,x.province].some(v=>String(v||'').toLowerCase()===String(location).toLowerCase())));
+ matches.sort((a,b)=>Number(a.monthly_rent)-Number(b.monthly_rent));
+ return {matches:matches.slice(0,4),count:matches.length,budget,type,location,total:all.length};
+}
+function rentahanapReply(message){
+ const m=message.toLowerCase();
+ const links=[{label:'Browse rental listings',href:'/#rentals'},{label:'Open rental map',href:'/map.html'}];
+ if(/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(m)&&m.split(/\s+/).length<6)
+  return {text:'Hi there! 👋 I can help you find a rental by location, budget or property type. Try asking “Show apartments under ₱10,000” or use the quick buttons below.',links:[]};
+ if(/\b(commute|commuting|route|directions|travel to work|going to work|map|distance)\b/.test(m))
+  return {text:'You can use the Rentahanap map to view listings that have map pins. Enter your workplace, school or destination, then open directions in Google Maps to compare route options. Not every listing has a map pin yet.',links:[{label:'Open Rentahanap map',href:'/map.html'}]};
+ if(/\b(post|list|advertise|upload).{0,30}(property|apartment|room|rental)|\b(owner|landlord)\b/.test(m))
+  return {text:'To post a rental, choose “List property” on the website, create an account or log in, then complete the property details and upload photos. New listings are submitted for review and are not public until approved.',links:[{label:'Start listing a property',href:'/#',},{label:'Read the listing steps',href:'/#how'}]};
+ if(/\b(register|sign up|signup|create account|login|log in|password)\b/.test(m))
+  return {text:'Select “Log in / Sign up” at the top of Rentahanap. You can create an account with your email, then sign in to manage your rental inquiries, saved properties or listings.',links:[]};
+ if(/\b(advance|deposit|security deposit|move.?in|payment|fees?)\b/.test(m))
+  return {text:'Move-in costs depend on each property. Check the listing for its required advance payment, security deposit and lease terms. You can also use the Move-in Calculator on the homepage to estimate the total. Never send money before verifying the property and the person offering it.',links:[{label:'Open move-in calculator',href:'/#rentalBudget'}]};
+ if(/\b(safe|scam|fraud|legit|verify|trusted|owner|agent)\b/.test(m))
+  return {text:'Please verify the person offering the property, inspect the unit in person or through a trusted live video viewing, confirm the address and written terms, and request a receipt for any payment. Provider type on a listing is self-declared and is not independent verification. Report suspicious listings through the website.',links:[{label:'Browse listings',href:'/#rentals'}]};
+ if(/\b(contact|support|help desk|report|complaint)\b/.test(m))
+  return {text:'For a listing concern, open the property details and use the report option if available. This chatbot is automated and cannot connect you to a live support agent yet.',links:[{label:'Browse listings',href:'/#rentals'}]};
+ if(/\b(apartment|room|bedspace|dorm|condo|house|rental|rent|budget|under|below|find|looking)\b/.test(m)||rentahanapBudgetFromMessage(message)){
+  const result=rentahanapFindMatches(message);
+  if(!result.total)return {text:'There are no approved rental listings available in the database yet. You can check again later or open the map once owners add listings with location pins.',links:[{label:'Open rental map',href:'/map.html'},{label:'List a property',href:'/#'}]};
+  if(!result.count)return {text:'I could not find an approved listing matching those filters right now. Try increasing your budget, choosing another property type or removing the location filter.',links};
+  const intro='I found '+result.count+' approved listing'+(result.count===1?'':'s')+(result.budget?' within ₱'+result.budget.toLocaleString('en-PH'):'')+(result.location?' in '+result.location:'')+'. Here are the lowest-priced matches:';
+  const details=result.matches.map((x,i)=>(i+1)+'. '+(x.title||'Rental property')+' — ₱'+Number(x.monthly_rent||0).toLocaleString('en-PH')+'/month\n   '+[x.barangay,x.city,x.province].filter(Boolean).join(', ')+' · '+(x.property_type||'Property')+(x.bedrooms?' · '+x.bedrooms+' bedroom(s)':'')).join('\n');
+  const propertyLinks=result.matches.map((x,i)=>({label:'View listing '+(i+1),href:'/#property='+encodeURIComponent(x.id)}));
+  return {text:intro+'\n'+details,links:propertyLinks.concat([{label:'See all listings',href:'/#rentals'},{label:'View rental map',href:'/map.html'}])};
+ }
+ return {text:'I can help with rental searches, budgets, property types, move-in costs, posting a property and map directions. Try “Show apartments under ₱12,000 in Angeles City” or choose one of the quick options.',links};
+}
+function sendRentahanapChat(event){
+ event.preventDefault();const input=document.getElementById('rentahanapChatInput'),send=document.getElementById('rentahanapChatSend');
+ const message=input.value.trim();if(!message||send.disabled)return;
+ input.value='';addRentahanapChatBubble('user',message);
+ send.disabled=true;send.textContent='…';
+ window.setTimeout(()=>{
+  try{const reply=rentahanapReply(message);addRentahanapChatBubble('assistant',reply.text,reply.links||[]);}
+  catch(error){addRentahanapChatBubble('assistant','Sorry, I could not process that request. Please use the rental search or map page instead.');}
+  finally{send.disabled=false;send.textContent='Send';input.focus();}
+ },180);
+}
 </script>
 </body></html>
