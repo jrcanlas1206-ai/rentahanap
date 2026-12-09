@@ -29,6 +29,18 @@ window.supabaseReady=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@
 <div class="import-fields"><div><label for="importSource">Source / partner name *</label><input id="importSource" placeholder="e.g. Authorized property partner"></div><div><label for="importSourceUrl">Source website or feed URL</label><input id="importSourceUrl" type="url" placeholder="https://..."></div><div class="wide"><label for="importPermission">Permission / license reference *</label><input id="importPermission" placeholder="Agreement, email authorization, or license reference"></div><div class="wide"><label for="importCsv">CSV file *</label><input id="importCsv" type="file" accept=".csv,text/csv"></div></div>
 <p class="import-help">Required CSV headers: <code>title</code>, <code>monthly_rent</code>, <code>property_type</code>, and <code>city</code>. Recommended: <code>external_listing_id</code>, <code>description</code>, <code>province</code>, <code>barangay</code>, <code>address</code>, <code>bedrooms</code>, <code>bathrooms</code>, <code>furnishing</code>, <code>source_url</code>. Use only listing text, contact details and photos you have permission to process.</p>
 <div class="import-actions"><button id="importButton" onclick="stageCSVImport()">Validate and stage CSV</button><span id="importStatus" class="muted" aria-live="polite"></span></div><div id="importHistory" class="import-history">Loading import history…</div></section>
+<section class="panel import-panel"><div class="import-head"><div><span class="eyebrow">AUTOMATED COLLECTION</span><h2>Authorized rental feed sources</h2><p class="muted">Connect a partner RSS or JSON feed only when Rentahanap has written permission to process its listings. Sources start disabled.</p></div><span class="import-icon">↻</span></div>
+<div class="import-fields">
+<div><label for="feedName">Source name *</label><input id="feedName" maxlength="120" placeholder="Authorized property partner"></div>
+<div><label for="feedFormat">Feed format *</label><select id="feedFormat"><option value="rss">RSS</option><option value="json">JSON</option></select></div>
+<div class="wide"><label for="feedUrl">Public HTTPS feed URL *</label><input id="feedUrl" type="url" placeholder="https://partner.example/feed.xml"></div>
+<div class="wide"><label for="feedPermission">Permission / license reference *</label><input id="feedPermission" maxlength="500" placeholder="Agreement name, date, or written authorization reference"></div>
+<div><label for="feedLimit">Maximum items per run</label><input id="feedLimit" type="number" min="1" max="100" value="50"></div>
+<div><label><input id="feedEnabled" type="checkbox" style="width:auto;margin-right:8px">Enable source after saving</label><p class="tiny">Only enable feeds that you are authorized to use.</p></div>
+</div>
+<div class="import-actions"><button id="saveFeedButton" onclick="saveRentalSource()">Save source</button><button class="alt" onclick="loadRentalSources()">Refresh sources</button><span id="feedStatus" class="muted" aria-live="polite"></span></div>
+<div id="rentalSourcesList" class="import-history">Loading sources…</div>
+<div id="rentalSourceRuns" class="import-history">Loading collection history…</div></section>
 <div class="grid"><section class="panel"><h2>Pending rental listings</h2><div id="pending">Loading…</div></section><section class="panel"><h2>Community reports</h2><div id="reports">Loading…</div></section></div></section>
 </main>
 <script>
@@ -36,7 +48,7 @@ let db=null,user=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(id,t){$(id).textContent=t;$(id).classList.remove('hidden')}
-async function checkRole(){const {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();if(error||data?.role!=='admin'){user=null;await db.auth.signOut();message('loginMsg','This account does not have administrator access.');return false}$('loginPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('adminIdentity').textContent='Signed in as '+(data.full_name||user.email);await refresh();await loadImportHistory();return true}
+async function checkRole(){const {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();if(error||data?.role!=='admin'){user=null;await db.auth.signOut();message('loginMsg','This account does not have administrator access.');return false}$('loginPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('adminIdentity').textContent='Signed in as '+(data.full_name||user.email);await refresh();await loadImportHistory();await loadRentalSources();return true}
 async function login(){try{db=await window.supabaseReady;const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await checkRole()}catch(e){message('loginMsg',e.message||'Unable to sign in.')}}
 async function logout(){if(db)await db.auth.signOut();user=null;$('adminPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden')}
 async function refresh(){await Promise.all([loadPending(),loadReports()])}
@@ -62,6 +74,47 @@ async function loadImportHistory(){
  const {data,error}=await db.from('property_import_batches').select('id,source_name,status,total_rows,accepted_rows,rejected_rows,created_at').order('created_at',{ascending:false}).limit(10);
  if(error){$('importHistory').textContent='Could not load import history: '+error.message;return}
  $('importHistory').innerHTML=(data||[]).length?'<b>Recent import batches</b>'+(data||[]).map(x=>'<div class="batch-row"><div><b>'+esc(x.source_name)+'</b><small>'+new Date(x.created_at).toLocaleString()+' · '+x.total_rows+' rows · '+x.accepted_rows+' staged · '+x.rejected_rows+' flagged</small></div><span class="batch-status '+(x.status==='failed'?'failed':'')+'">'+esc(x.status)+'</span></div>').join(''):'<p class="muted">No CSV imports yet.</p>';
+}
+async function loadRentalSources(){
+ const list=$('rentalSourcesList'),runs=$('rentalSourceRuns');
+ const [sources,history]=await Promise.all([
+  db.from('rental_sources').select('id,name,feed_url,feed_format,permission_reference,is_enabled,max_items_per_run,last_run_at,created_at').order('created_at',{ascending:false}),
+  db.from('rental_source_runs').select('id,source_name,status,fetched_count,staged_count,duplicate_count,error_message,started_at,finished_at').order('started_at',{ascending:false}).limit(10)
+ ]);
+ if(sources.error){list.textContent='Could not load sources: '+sources.error.message}else{
+  list.innerHTML=(sources.data||[]).length?'<b>Configured sources</b>'+(sources.data||[]).map(x=>'<div class="batch-row"><div><b>'+esc(x.name)+' <span class="pill '+(x.is_enabled?'':'pending')+'">'+(x.is_enabled?'enabled':'disabled')+'</span></b><small>'+esc(x.feed_format.toUpperCase())+' · '+esc(x.feed_url)+' · max '+x.max_items_per_run+' items'+(x.last_run_at?' · last run '+new Date(x.last_run_at).toLocaleString():' · never run')+'</small><div class="actions"><button class="alt" onclick="toggleRentalSource(\''+x.id+'\','+(!x.is_enabled)+')">'+(x.is_enabled?'Disable':'Enable')+'</button><button onclick="runRentalSource(\''+x.id+'\')">Run now</button></div></div></div>').join(''):'<p class="muted">No authorized feeds configured yet. Add an approved RSS or JSON feed above.</p>';
+ }
+ if(history.error){runs.textContent='Could not load run history: '+history.error.message}else{
+  runs.innerHTML='<b>Recent collection runs</b>'+((history.data||[]).length?(history.data||[]).map(x=>'<div class="batch-row"><div><b>'+esc(x.source_name)+'</b><small>'+new Date(x.started_at).toLocaleString()+' · '+x.fetched_count+' fetched · '+x.staged_count+' staged · '+x.duplicate_count+' duplicates'+(x.error_message?' · '+esc(x.error_message):'')+'</small></div><span class="batch-status '+(x.status==='failed'?'failed':'')+'">'+esc(x.status)+'</span></div>').join(''):'<p class="muted">No collection runs yet.</p>');
+ }
+}
+async function saveRentalSource(){
+ const button=$('saveFeedButton');button.disabled=true;$('feedStatus').textContent='Saving…';
+ try{
+  const name=$('feedName').value.trim(),feedUrl=$('feedUrl').value.trim(),permission=$('feedPermission').value.trim(),max=Number($('feedLimit').value);
+  if(name.length<2||permission.length<3)throw new Error('Enter a source name and written permission reference.');
+  const u=new URL(feedUrl);if(u.protocol!=='https:')throw new Error('Only public HTTPS feed URLs are supported.');
+  if(!Number.isInteger(max)||max<1||max>100)throw new Error('Maximum items must be between 1 and 100.');
+  const {error}=await db.from('rental_sources').insert({name,feed_url:feedUrl,feed_format:$('feedFormat').value,permission_reference:permission,max_items_per_run:max,is_enabled:$('feedEnabled').checked,created_by:user.id});
+  if(error)throw error;
+  $('feedName').value='';$('feedUrl').value='';$('feedPermission').value='';$('feedEnabled').checked=false;
+  $('feedStatus').textContent='Source saved. No listings are published automatically.';await loadRentalSources();
+ }catch(e){$('feedStatus').textContent=e.message||'Could not save source.'}
+ finally{button.disabled=false}
+}
+async function toggleRentalSource(id,enabled){
+ const {error}=await db.from('rental_sources').update({is_enabled:enabled,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error)alert(error.message);else loadRentalSources();
+}
+async function runRentalSource(id){
+ if(!user)return;
+ if(!confirm('Run this authorized feed now? Retrieved listings will only be staged for administrator review.'))return;
+ $('feedStatus').textContent='Collecting feed…';
+ const {data,error}=await db.functions.invoke('rentahanap-collect-rental-feeds',{body:{sourceId:id}});
+ if(error){$('feedStatus').textContent='Collection failed: '+error.message;return}
+ const result=data?.results?.[0];
+ $('feedStatus').textContent=result?.error?'Feed failed: '+result.error:'Collection finished. '+(result?.staged||0)+' listing(s) staged for review.';
+ await Promise.all([loadRentalSources(),loadImportHistory()]);
 }
 async function stageCSVImport(){
  const button=$('importButton');button.disabled=true;$('importStatus').textContent='Validating CSV…';

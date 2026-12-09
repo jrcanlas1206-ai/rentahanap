@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>List your rental with Rentahanap</title>
+<meta name="description" content="Chat with Rentahanap's listing assistant to prepare your rental property listing.">
+<meta name="theme-color" content="#145c43">
+<style>
+:root{--g:#145c43;--g2:#1d7958;--ink:#18251f;--muted:#68766f;--line:#e4ebe6;--bg:#f5f9f6;--mint:#eaf5ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+a{color:var(--g)}button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:12px 16px;font-weight:750;background:var(--g);color:#fff}button:disabled{opacity:.55;cursor:not-allowed}
+header{background:#fff;border-bottom:1px solid var(--line)}.nav{max-width:1180px;margin:auto;padding:15px 22px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;color:var(--g);font-size:21px;text-decoration:none}.back{font-size:13px;text-decoration:none;font-weight:700}
+main{max-width:1180px;margin:35px auto;padding:0 22px}.intro{margin-bottom:22px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--g);font-weight:850}.intro h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.3px;margin:8px 0}.intro p{color:var(--muted);max-width:700px;line-height:1.65;margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.75fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #183c2b08;overflow:hidden}
+.chathead{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.avatar{width:42px;height:42px;border-radius:13px;background:var(--mint);display:grid;place-items:center;font-size:22px}.chathead strong{display:block}.chathead small{color:var(--muted)}.online{margin-left:auto;font-size:11px;color:#20734c;font-weight:800}
+.messages{height:480px;overflow:auto;padding:20px;background:linear-gradient(#fbfdfb,#f7faf8);display:flex;flex-direction:column;gap:12px}
+.bubble{max-width:86%;padding:12px 14px;border-radius:15px;font-size:14px;line-height:1.55;white-space:pre-wrap}.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}.user{background:var(--g);color:white;align-self:flex-end;border-bottom-right-radius:5px}
+.composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:9px}.composer textarea{resize:none;min-height:48px;max-height:120px;flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}.composer textarea:focus{border-color:#80ad91;box-shadow:0 0 0 3px #e8f4ec}.composer button{min-width:88px}
+.side{padding:20px}.side h2{font-size:17px;margin:0 0 6px}.side p{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 15px}.progress{height:7px;background:#edf2ee;border-radius:10px;overflow:hidden;margin:10px 0 15px}.progress span{display:block;height:100%;width:0;background:var(--g);transition:width .2s}.fieldrow{padding:10px 0;border-bottom:1px solid #edf1ee;display:flex;justify-content:space-between;gap:12px;font-size:12px}.fieldrow span:first-child{color:var(--muted)}.fieldrow b{font-weight:700;text-align:right;max-width:60%;overflow-wrap:anywhere}.submit{width:100%;margin-top:17px}.privacy{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}.status{padding:12px 14px;border-radius:11px;font-size:13px;line-height:1.5;margin:12px 0;display:none}.status.show{display:block}.status.err{background:#fff0f0;color:#9d2929}.status.ok{background:#edf8f0;color:#1d6540}.hint{font-size:11px;color:var(--muted);margin-top:8px}
+@media(max-width:850px){main{margin:22px auto}.layout{grid-template-columns:1fr}.messages{height:55vh;min-height:350px}.side{order:2}}
+</style>
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="/">⌂ Rentahanap</a><a class="back" href="/">← Back to rentals</a></div></header>
+<main>
+<section class="intro"><div class="eyebrow">Owner & property manager portal</div><h1>Let's get your rental listed.</h1><p>Chat with our listing assistant in English or Taglish. It will collect your property details one question at a time. Your listing stays private until the Rentahanap team reviews and approves it.</p></section>
+<div class="layout">
+<section class="panel">
+ <div class="chathead"><div class="avatar">⌂</div><div><strong>Rentahanap Listing Assistant</strong><small>Friendly help, available 24/7</small></div><div class="online">● ONLINE</div></div>
+ <div class="messages" id="messages" aria-live="polite"><div class="bubble bot">Connecting to your listing assistant…</div></div>
+ <form class="composer" id="chatForm"><textarea id="messageInput" placeholder="Type your answer here…" rows="1" maxlength="1200" disabled></textarea><button id="sendButton" disabled>Send</button></form>
+</section>
+<aside class="panel side">
+ <h2>Your listing draft</h2><p>As you chat, the assistant will fill in the details here. You can review everything before submitting.</p>
+ <div class="progress"><span id="progressBar"></span></div><div id="progressText" class="hint">Waiting for your first answer…</div>
+ <div id="draftFields">
+  <div class="fieldrow"><span>Owner name</span><b>—</b></div>
+  <div class="fieldrow"><span>Property type</span><b>—</b></div>
+  <div class="fieldrow"><span>Location</span><b>—</b></div>
+  <div class="fieldrow"><span>Monthly rent</span><b>—</b></div>
+  <div class="fieldrow"><span>Bedrooms / bathrooms</span><b>—</b></div>
+  <div class="fieldrow"><span>Deposit / advance</span><b>—</b></div>
+  <div class="fieldrow"><span>Authorization</span><b>Not confirmed</b></div>
+ </div>
+ <div id="status" class="status"></div>
+ <button id="submitButton" class="submit" disabled>Submit for review</button>
+ <div class="privacy">Your details are used to prepare and review this rental listing. Never send passwords, bank details, or payment information in this chat. Submission does not publish the property automatically.</div>
+</aside>
+</div>
+</main>
+<script type="module">
+const SUPABASE_URL = "https://negpzbenqxcosmsmhfzx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__5AGM2PrnxXHKj-rUxoKqw_gQ8zQ7dm";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/rentahanap-listing-assistant";
+const $ = (id) => document.getElementById(id);
+let sessionToken = null, draft = {}, busy = false;
+const required = ["owner_name","owner_phone","owner_type","authorization_confirmed","title","property_type","city","province","monthly_rent","bedrooms","bathrooms"];
+function showStatus(message, type="err"){const el=$("status");el.textContent=message;el.className="status show "+type;}
+function addBubble(role, text){const el=document.createElement("div");el.className="bubble "+(role==="user"?"user":"bot");el.textContent=text;$("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight;}
+async function callApi(payload){
+ const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});
+ const data=await response.json().catch(()=>({error:"The assistant returned an invalid response."}));
+ if(!response.ok)throw new Error(data.error||"Something went wrong. Please try again.");
+ return data;
+}
+function value(key){const v=draft[key];return v===true?"Confirmed":(v===false?"No":(String(v??"").trim()||"—"))}
+function updateDraft(next){
+ draft=next||{};
+ const rows=[
+  ["Owner name",value("owner_name")],
+  ["Property type",value("property_type")],
+  ["Location",[draft.barangay,draft.city,draft.province].filter(Boolean).join(", ")||"—"],
+  ["Monthly rent",draft.monthly_rent?"₱"+Number(String(draft.monthly_rent).replace(/[^0-9.]/g,"")).toLocaleString("en-PH"):"—"],
+  ["Bedrooms / bathrooms",(draft.bedrooms||"—")+" / "+(draft.bathrooms||"—")],
+  ["Deposit / advance",(draft.deposit_amount?"₱"+draft.deposit_amount:"—")+" / "+(draft.advance_months?draft.advance_months+" month(s)":"—")],
+  ["Authorization",draft.authorization_confirmed===true?"Confirmed":"Not confirmed"]
+ ];
+ $("draftFields").replaceChildren(...rows.map(([label,val])=>{const row=document.createElement("div");row.className="fieldrow";const a=document.createElement("span"),b=document.createElement("b");a.textContent=label;b.textContent=val;row.append(a,b);return row;}));
+ const count=required.filter(k=>k==="authorization_confirmed"?draft[k]===true:!!String(draft[k]??"").trim()).length;
+ const pct=Math.round(count/required.length*100);$("progressBar").style.width=pct+"%";$("progressText").textContent=pct+"% of required details collected";
+ $("submitButton").disabled=busy||count<required.length;
+}
+async function start(){
+ try{const data=await callApi({action:"start"});sessionToken=data.sessionToken;addBubble("bot",data.reply);$("messageInput").disabled=false;$("sendButton").disabled=false;$("messageInput").focus();}
+ catch(e){$("messages").replaceChildren();addBubble("bot",e.message);showStatus(e.message);}
+}
+async function sendMessage(message){
+ if(busy||!message.trim())return;busy=true;$("sendButton").disabled=true;$("messageInput").disabled=true;$("sendButton").textContent="…";$("status").className="status";
+ addBubble("user",message);
+ try{const data=await callApi({action:"message",sessionToken,message});addBubble("bot",data.reply);updateDraft(data.draft);}
+ catch(e){showStatus(e.message);}
+ finally{busy=false;$("sendButton").disabled=false;$("messageInput").disabled=false;$("sendButton").textContent="Send";$("messageInput").focus();}
+}
+$("chatForm").addEventListener("submit",async e=>{e.preventDefault();const message=$("messageInput").value.trim();if(!message)return;$("messageInput").value="";await sendMessage(message);});
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit();}});
+$("submitButton").addEventListener("click",async()=>{
+ if(busy)return;busy=true;$("submitButton").disabled=true;$("submitButton").textContent="Submitting…";$("status").className="status";
+ try{const data=await callApi({action:"submit",sessionToken});showStatus(data.message,"ok");addBubble("bot",data.message);$("messageInput").disabled=true;$("sendButton").disabled=true;$("submitButton").textContent="Submitted for review";}
+ catch(e){showStatus(e.message);if(e.message.includes("complete these details"))addBubble("bot",e.message);}
+ finally{busy=false;if($("submitButton").textContent!=="Submitted for review"){$("submitButton").textContent="Submit for review";updateDraft(draft);}}
+});
+start();
+</script>
+</body>
+</html>
