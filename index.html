@@ -122,7 +122,7 @@ window.supabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-j
 <div class="modalback" id="dashboardModal"><div class="modal wide"><div class="modalhead"><div><h2>My Rentahanap</h2><p class="tiny" id="dashEmail"></p></div><button class="close" onclick="closeModal('dashboardModal')">×</button></div><div class="inline" style="margin-bottom:14px"><button class="btn small" onclick="refreshDashboard()">Refresh dashboard</button><button class="btn line small" onclick="signOut()">Log out</button></div><div class="dashgrid"><div class="dashbox"><h3>My property listings</h3><div id="myListings">Loading…</div></div><div class="dashbox"><h3>Inquiries about my properties</h3><div id="myInquiries">Loading…</div></div><div class="dashbox"><h3>My sent inquiries</h3><div id="sentInquiries">Loading…</div></div><div class="dashbox"><h3>My reports</h3><div id="myReports">Loading…</div></div></div></div></div>
 
 <script>
-let supabase, currentUser=null, listings=[], activeListing=null, authMode='login';
+let supabase, currentUser=null, listings=[], activeListing=null, authMode='login', remoteFavoriteIds=new Set(), remoteFavoritesLoaded=false;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH');
@@ -131,10 +131,22 @@ function closeModal(id){$(id)?.classList.remove('show')}
 function showMsg(id,text,type='ok'){const el=$(id);el.textContent=text;el.className='msg show '+(type==='err'?'err':'ok')}
 function clearMsg(id){const el=$(id);if(el){el.textContent='';el.className='msg'}}
 async function init(){
- try{supabase=await window.supabaseReady;const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;await updateAccountUI();await loadListings();calculateMoveIn();supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAccountUI();});}
+ try{supabase=await window.supabaseReady;const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;await updateAccountUI();await loadListings();await syncFavorites();calculateMoveIn();renderListings();supabase.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;await updateAccountUI();await syncFavorites();renderListings();});}
  catch(e){console.error(e);$('resultCount').textContent='Could not connect to the listings service.';$('listingGrid').innerHTML='<div class="empty">The listings service is temporarily unavailable. Please refresh in a moment.</div>';}
 }
-async function updateAccountUI(){const b=$('accountBtn');if(!b)return;b.textContent=currentUser?'My account':'Log in / Sign up';}
+async function updateAccountUI(){const b=$('accountBtn');if(b)b.textContent=currentUser?'My account':'Log in / Sign up';const saved=$('savedOnlyBtn');if(saved)saved.textContent=showSavedOnly?'♥ Showing saved':(currentUser?'♡ Saved properties':'♡ Saved on this device');}
+async function syncFavorites(){
+ if(!currentUser){remoteFavoriteIds=new Set();remoteFavoritesLoaded=false;return}
+ try{
+  const local=savedIds().filter(id=>listings.some(x=>x.id===id));
+  if(local.length)await supabase.from('property_favorites').upsert(local.map(property_id=>({user_id:currentUser.id,property_id})),{onConflict:'user_id,property_id',ignoreDuplicates:true});
+  const {data,error}=await supabase.from('property_favorites').select('property_id').eq('user_id',currentUser.id);
+  if(error)throw error;
+  remoteFavoriteIds=new Set((data||[]).map(x=>x.property_id));remoteFavoritesLoaded=true;
+  try{localStorage.removeItem('rentahanap_saved')}catch(e){}
+ }catch(e){console.warn('Could not sync saved properties:',e);remoteFavoritesLoaded=false}
+}
+
 function openAccount(){if(currentUser){openModal('dashboardModal');refreshDashboard()}else{setAuthMode('login');openModal('accountModal')}}
 
 function toggleFacebookImport(){const panel=$('facebookImportPanel');panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))$('facebookPostText').focus()}
@@ -185,15 +197,26 @@ async function submitAuth(){
 async function signOut(){await supabase.auth.signOut();currentUser=null;closeModal('dashboardModal');updateAccountUI()}
 function searchFromHero(){$('filterLocation').value=$('heroLocation').value;$('filterType').value=$('heroType').value;$('filterBudget').value=$('heroBudget').value;renderListings();$('rentals').scrollIntoView({behavior:'smooth'})}
 function calculateMoveIn(){const rent=Math.max(0,Number($('calcRent')?.value||0)),advance=Number($('calcAdvance')?.value||0),deposit=Number($('calcDeposit')?.value||0),a=rent*advance,d=rent*deposit,total=a+d;$('calcTotal').textContent=peso(total);$('calcBreakdown').textContent=peso(a)+' advance + '+peso(d)+' deposit';}
-function savedIds(){try{return JSON.parse(localStorage.getItem('rentahanap_saved')||'[]')}catch(e){return []}}
+function savedIds(){if(currentUser&&remoteFavoritesLoaded)return [...remoteFavoriteIds];try{return JSON.parse(localStorage.getItem('rentahanap_saved')||'[]')}catch(e){return []}}
 function isSaved(id){return savedIds().includes(id)}
-function toggleFavorite(id){let ids=savedIds();ids=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];try{localStorage.setItem('rentahanap_saved',JSON.stringify(ids))}catch(e){}renderListings();if($('listingDetailModal').classList.contains('show'))openListingDetail(id,false)}
+async function toggleFavorite(id){
+ const saved=isSaved(id);
+ if(currentUser&&remoteFavoritesLoaded){
+  if(saved)remoteFavoriteIds.delete(id);else remoteFavoriteIds.add(id);
+  renderListings();if($('listingDetailModal').classList.contains('show'))openListingDetail(id,false);
+  const result=saved?await supabase.from('property_favorites').delete().eq('user_id',currentUser.id).eq('property_id',id):await supabase.from('property_favorites').insert({user_id:currentUser.id,property_id:id});
+  if(result.error){if(saved)remoteFavoriteIds.add(id);else remoteFavoriteIds.delete(id);alert('Could not update saved property. Please try again.');renderListings();if($('listingDetailModal').classList.contains('show'))openListingDetail(id,false)}
+  return;
+ }
+ let ids=savedIds();ids=saved?ids.filter(x=>x!==id):[...ids,id];try{localStorage.setItem('rentahanap_saved',JSON.stringify(ids))}catch(e){}
+ renderListings();if($('listingDetailModal').classList.contains('show'))openListingDetail(id,false);
+}
 let showSavedOnly=false;
-function toggleSavedOnly(){showSavedOnly=!showSavedOnly;$('savedOnlyBtn').classList.toggle('active',showSavedOnly);$('savedOnlyBtn').textContent=showSavedOnly?'♥ Showing saved':'♡ Saved on this device';renderListings()}
+function toggleSavedOnly(){showSavedOnly=!showSavedOnly;$('savedOnlyBtn').classList.toggle('active',showSavedOnly);$('savedOnlyBtn').textContent=showSavedOnly?'♥ Showing saved':(currentUser?'♡ Saved properties':'♡ Saved on this device');renderListings()}
 function setCategory(type){$('filterType').value=type;$('filterLocation').value='';syncCategory();renderListings();$('rentals').scrollIntoView({behavior:'smooth'})}
 function syncCategory(){document.querySelectorAll('.category-chip').forEach(b=>b.classList.toggle('active',(b.getAttribute('onclick')||'').includes("'"+$('filterType').value+"'")))}
 function quickLocation(location){$('filterLocation').value=location;$('rentals').scrollIntoView({behavior:'smooth'});renderListings()}
-function clearFilters(){['filterLocation','filterType','filterBudget','filterBedrooms','filterBathrooms','filterFurnishing'].forEach(id=>$(id).value='');$('filterSort').value='newest';showSavedOnly=false;$('savedOnlyBtn').classList.remove('active');$('savedOnlyBtn').textContent='♡ Saved on this device';syncCategory();renderListings()}
+function clearFilters(){['filterLocation','filterType','filterBudget','filterBedrooms','filterBathrooms','filterFurnishing'].forEach(id=>$(id).value='');$('filterSort').value='newest';showSavedOnly=false;$('savedOnlyBtn').classList.remove('active');$('savedOnlyBtn').textContent=currentUser?'♡ Saved properties':'♡ Saved on this device';syncCategory();renderListings()}
 async function loadListings(){
  $('listingGrid').innerHTML='<div class="empty">Loading real rental listings…</div>';
  const {data,error}=await supabase.from('properties').select('id,owner_id,title,description,property_type,monthly_rent,city,province,barangay,address,bedrooms,bathrooms,verification_status,furnishing,available_from,deposit_amount,minimum_lease_months,created_at').eq('status','approved').order('created_at',{ascending:false});
