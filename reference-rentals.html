@@ -3,44 +3,67 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rental References | Rentahanap</title>
-<meta name="description" content="Unverified rental references collected from public advertisements. Always check the original source and confirm availability.">
-<meta name="robots" content="index,follow">
+<meta name="description" content="Public rental research references across the Philippines. Listings are unverified; confirm availability with the original advertiser.">
 <style>
 :root{--green:#105f45;--ink:#172820;--muted:#68776e;--line:#e4ece6;--bg:#f5f9f6;--gold:#805400}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1120px;margin:auto;padding:20px}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1160px;margin:auto;padding:20px}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:21px;font-weight:850;color:var(--green);text-decoration:none}.back{color:var(--green);font-weight:750;text-decoration:none;font-size:13px}
 .hero{background:linear-gradient(120deg,#0b382b,#176b4c);color:white;padding:38px 0}.hero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.4px;margin:0 0 10px}.hero p{max-width:780px;line-height:1.7;color:#e1efe6;margin:0}
 .notice{margin:22px 0;padding:16px 18px;border:1px solid #e8d7a8;border-radius:14px;background:#fff8e8;color:#634600;font-size:13px;line-height:1.6}
+.tools{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}.tools input,.tools select{padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit;min-width:180px;flex:1}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:8px 0 45px}
 .card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 7px 20px #193e2a08}
-.photo{height:185px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 75% 20%,#dcefe3,transparent 34%),linear-gradient(135deg,#e7f2e9,#c6dfce)}
+.photo{height:170px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 75% 20%,#dcefe3,transparent 34%),linear-gradient(135deg,#e7f2e9,#c6dfce)}
 .photo:before{content:"";position:absolute;width:180px;height:180px;border:1px solid #6eaa8255;border-radius:50%;box-shadow:0 0 0 22px #6eaa8210,0 0 0 44px #6eaa820a;bottom:-110px;right:-35px}
-.house{font-size:62px;filter:drop-shadow(0 7px 8px #21553b22)}
+.house{font-size:58px;filter:drop-shadow(0 7px 8px #21553b22)}
 .pending{position:absolute;left:12px;bottom:12px;border-radius:30px;background:#fff;color:#5d6e62;padding:6px 10px;font-size:10px;font-weight:850;box-shadow:0 3px 12px #0001}
 .badge{display:inline-block;background:#fff3d5;color:#775000;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:850}
-.body{padding:16px}.price{font-size:23px;font-weight:900;color:var(--green)}.price small{font-size:12px;color:var(--muted);font-weight:500}
-h2{font-size:17px;line-height:1.35;margin:8px 0}.place{font-size:12px;color:var(--muted);line-height:1.5}.summary{font-size:12px;line-height:1.6;color:#536158;min-height:58px;margin:11px 0}
-.specs{display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px;color:#536158;font-size:11px}
-.features{font-size:11px;color:#65746b;line-height:1.7;margin:10px 0;min-height:42px}
+.body{padding:16px}.price{font-size:22px;font-weight:900;color:var(--green)}.price small{font-size:12px;color:var(--muted);font-weight:500}
+h2{font-size:16px;line-height:1.35;margin:8px 0}.place{font-size:12px;color:var(--muted);line-height:1.5}.summary{font-size:12px;line-height:1.6;color:#536158;margin:11px 0;min-height:56px}
+.specs{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px;color:#536158;font-size:11px}
+.features{font-size:11px;color:#65746b;line-height:1.7;margin:10px 0;min-height:20px}
 .source{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.source span{font-size:10px;color:var(--muted)}.source a{background:var(--green);color:white;padding:9px 12px;border-radius:9px;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}
+.state{padding:30px;text-align:center;color:var(--muted);background:white;border:1px dashed #cbd9d0;border-radius:16px;grid-column:1/-1}
 .footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:11px;line-height:1.7}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.wrap{padding:16px}.grid{grid-template-columns:1fr}.hero{padding:30px 0}.photo{height:175px}}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.wrap{padding:16px}.grid{grid-template-columns:1fr}.hero{padding:30px 0}.photo{height:165px}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="/">⌂ Rentahanap</a><a class="back" href="/">← Back to Rentahanap</a></div></header>
-<section class="hero"><div class="wrap"><h1>Rental references</h1><p>These are research references from public advertisements, not owner-verified Rentahanap listings. Check the original advertisement and contact the advertiser through its source website to confirm details.</p></div></section>
+<section class="hero"><div class="wrap"><h1>Rental references</h1><p>Research references collected from public advertisements across the Philippines. These are separate from owner-verified Rentahanap listings.</p></div></section>
 <main class="wrap">
-<div class="notice"><strong>Important:</strong> All six references are marked <strong>UNVERIFIED</strong>. Availability, rent, terms, ownership and authority to lease have not been confirmed by Rentahanap. The image panels below are placeholders—not property photos. Photo reuse permission has not been granted, so we have not copied third-party images. Do not send money based on these references.</div>
-<div class="grid">
-<article class="card"><div class="photo"><span class="house">⌂</span><span class="pending">Photo pending permission</span></div><div class="body"><span class="badge">UNVERIFIED REFERENCE</span><div class="price">₱16,000 <small>/ month (advertised)</small></div><h2>FOR RENT - Newly Painted & Ready for Occupancy</h2><div class="place">Upper Pakigne / Garden Bloom Subdivision, Minglanilla, Cebu</div><p class="summary">Advertised two-storey townhouse with two bedrooms, one bathroom, parking and balcony. Availability and terms have not been confirmed.</p><div class="specs"><span>2 bedrooms</span><span>1 bathroom</span><span>50 sqm floor area</span><span>Townhouse</span></div><div class="features">Parking · Balcony · HOA dues stated included · One-year contract stated</div><div class="source"><span>Source: Rent.ph</span><a href="https://rent.ph/property/for-rent-newly-painted-ready-for-occupancy" target="_blank" rel="noopener noreferrer">Original ad ↗</a></div></div></article>
-<article class="card"><div class="photo"><span class="house">▤</span><span class="pending">Photo pending permission</span></div><div class="body"><span class="badge">UNVERIFIED REFERENCE</span><div class="price">₱30,000 <small>/ month (advertised)</small></div><h2>Versatile Urban Oasis - Commercial Space for Rent</h2><div class="place">J. Pacana Street, Cagayan de Oro, Misamis Oriental</div><p class="summary">Advertised third-floor commercial unit of approximately 120 sqm with two toilets and parking. Availability and terms have not been confirmed.</p><div class="specs"><span>2 toilets</span><span>120 sqm floor area</span><span>Commercial space</span></div><div class="features">Parking · Fire exit · Water tank · Public transport access</div><div class="source"><span>Source: Rent.ph</span><a href="https://rent.ph/property/versatile-urban-oasis-commercial-space-for-rent-at-cagayan-de-oro-city" target="_blank" rel="noopener noreferrer">Original ad ↗</a></div></div></article>
-<article class="card"><div class="photo"><span class="house">⌂</span><span class="pending">Photo pending permission</span></div><div class="body"><span class="badge">UNVERIFIED REFERENCE</span><div class="price">₱20,000 <small>/ month (advertised)</small></div><h2>Cozy 2BR House and Lot for Rent in General Santos City</h2><div class="place">Susana Homes II, General Santos City, South Cotabato</div><p class="summary">Advertised fully furnished two-bedroom house and lot, with 60 sqm floor area on a 120 sqm lot. Availability and terms have not been confirmed.</p><div class="specs"><span>2 bedrooms</span><span>1 bathroom</span><span>60 sqm floor</span><span>120 sqm lot</span></div><div class="features">Air conditioning · Kitchen · Security features stated in source</div><div class="source"><span>Source: Rent.ph</span><a href="https://rent.ph/property/cozy-2br-house-and-lot-for-rent-in-general-santos-city-16807" target="_blank" rel="noopener noreferrer">Original ad ↗</a></div></div></article>
-<article class="card"><div class="photo"><span class="house">⌂</span><span class="pending">Photo pending permission</span></div><div class="body"><span class="badge">UNVERIFIED REFERENCE</span><div class="price">₱26,000 <small>/ month (advertised)</small></div><h2>Spacious House and Lot for Rent in Dauis near Pool</h2><div class="place">San Isidro, Dauis, Bohol</div><p class="summary">Advertised furnished house and lot in San Isidro, Dauis, with 56 sqm floor area. Availability and terms have not been confirmed.</p><div class="specs"><span>1 bathroom</span><span>56 sqm floor area</span><span>House and lot</span></div><div class="features">Air conditioning · Kitchen · Washer/dryer · Pool and gym access stated</div><div class="source"><span>Source: Rent.ph</span><a href="https://rent.ph/property/spacious-house-and-lot-for-rent-in-dauis-near-pool" target="_blank" rel="noopener noreferrer">Original ad ↗</a></div></div></article>
-<article class="card"><div class="photo"><span class="house">⌂</span><span class="pending">Photo pending permission</span></div><div class="body"><span class="badge">UNVERIFIED REFERENCE</span><div class="price">₱30,000 <small>/ month (advertised)</small></div><h2>Newly Renovated House in Uptown CDO</h2><div class="place">Uptown Cagayan de Oro, Misamis Oriental</div><p class="summary">Advertised three-bedroom, two-bathroom house with 100 sqm floor area and 130 sqm lot area. Availability and terms have not been confirmed.</p><div class="specs"><span>3 bedrooms</span><span>2 bathrooms</span><span>100 sqm floor</span><span>130 sqm lot</span></div><div class="features">Air conditioning · Kitchen · Parking</div><div class="source"><span>Source: Rent.ph</span><a href="https://rent.ph/property/newly-renovated-house-in-uptown-cdo" target="_blank" rel="noopener noreferrer">Original ad ↗</a></div></div></article>
-<article class="card"><div class="photo"><span class="house">⌂</span><span class="pending">Photo pending permission</span></div><div class="body"><span class="badge">UNVERIFIED REFERENCE</span><div class="price">₱20,000 <small>/ month (advertised)</small></div><h2>House and Lot for Rent - VSM Meadows</h2><div class="place">Katangawan / VSM Meadows, General Santos City, South Cotabato</div><p class="summary">Advertised furnished two-bedroom house and lot with 80 sqm floor area on a 110 sqm lot. Availability and terms have not been confirmed.</p><div class="specs"><span>2 bedrooms</span><span>1 bathroom</span><span>80 sqm floor</span><span>110 sqm lot</span></div><div class="features">Gated · Parking for up to two cars · Air conditioning · Refrigerator · Washing machine</div><div class="source"><span>Source: Rent.ph</span><a href="https://rent.ph/property/house-and-lot-for-rent-12555" target="_blank" rel="noopener noreferrer">Original ad ↗</a></div></div></article>
-</div>
-<div class="footer">Rentahanap is displaying these entries as public research references only. The original source owns its advertisement and photographs. If you are the owner or authorized agent and want a full Rentahanap listing, please submit the property directly with details and photos you are authorized to publish.</div>
+<div class="notice"><strong>Important:</strong> Every entry is <strong>UNVERIFIED – FOR REFERENCE ONLY</strong>. Rentahanap has not confirmed current availability, ownership, authority to lease or rental terms. Photos from third-party ads have not been copied because reuse permission has not been granted. Image panels are clearly labeled placeholders. Always open the original advertisement and verify directly before making any payment.</div>
+<div class="tools"><input id="search" type="search" placeholder="Search title, city, province or property type" aria-label="Search rental references"><select id="type" aria-label="Filter by property type"><option value="">All property types</option></select></div>
+<div id="count" class="place">Loading public rental references…</div>
+<div id="grid" class="grid"><div class="state">Loading approved references…</div></div>
+<div class="footer">These entries are public research references only. Original advertisements and photographs remain the property of their respective publishers/advertisers. To publish a full Rentahanap listing, owners or authorized agents should submit details and photos they are entitled to share.</div>
 </main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://negpzbenqxcosmsmhfzx.supabase.co','sb_publishable__5AGM2PrnxXHKj-rUxoKqw_gQ8zQ7dm');
+const grid=document.getElementById('grid'),count=document.getElementById('count'),search=document.getElementById('search'),type=document.getElementById('type');
+let rows=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const peso=v=>v==null?'Rate not stated':'₱'+Number(v).toLocaleString('en-PH',{maximumFractionDigits:2});
+function render(){
+ const q=search.value.trim().toLowerCase(),t=type.value;
+ const items=rows.filter(x=>(!t||x.property_type===t)&&(!q||[x.title,x.city,x.province,x.locality,x.property_type,x.description_summary].some(v=>String(v||'').toLowerCase().includes(q))));
+ count.textContent=items.length+' public reference'+(items.length===1?'':'s')+' · all unverified';
+ if(!items.length){grid.innerHTML='<div class="state">No references match your search.</div>';return}
+ grid.innerHTML=items.map(x=>{
+  const specs=[x.bedrooms!=null?x.bedrooms+' bedrooms':null,x.bathrooms!=null?x.bathrooms+' bathrooms':null,x.floor_area_sqm!=null?x.floor_area_sqm+' sqm floor':null,x.lot_area_sqm!=null?x.lot_area_sqm+' sqm lot':null].filter(Boolean);
+  const features=Array.isArray(x.features)?x.features.map(esc).join(' · '):'';
+  return '<article class="card"><div class="photo"><span class="house">⌂</span><span class="pending">'+esc(x.image_placeholder_label||'Photo pending permission')+'</span></div><div class="body"><span class="badge">UNVERIFIED REFERENCE</span><div class="price">'+peso(x.monthly_rent_php)+' <small>'+(x.monthly_rent_php==null?'':'/ month (advertised)')+'</small></div><h2>'+esc(x.title)+'</h2><div class="place">'+esc([x.locality,x.city,x.province].filter(Boolean).join(', '))+'</div><p class="summary">'+esc(x.description_summary||'Details are limited in the original advertisement. Please check the source.')+'</p><div class="specs">'+specs.map(v=>'<span>'+esc(v)+'</span>').join('')+(x.furnishing?'<span>'+esc(x.furnishing)+'</span>':'')+'</div><div class="features">'+features+'</div><div class="source"><span>Source: '+esc(x.source_name)+'</span><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener noreferrer">Original ad ↗</a></div></div></article>';
+ }).join('');
+}
+async function load(){
+ const {data,error}=await db.from('public_rental_references').select('title,property_type,monthly_rent_php,city,province,locality,bedrooms,bathrooms,floor_area_sqm,lot_area_sqm,furnishing,description_summary,features,source_name,source_url,image_placeholder_label').eq('is_public',true).order('created_at',{ascending:false});
+ if(error){console.error(error);count.textContent='Unable to load public references.';grid.innerHTML='<div class="state">We could not load rental references right now. Please refresh the page.</div>';return}
+ rows=data||[];
+ [...new Set(rows.map(x=>x.property_type).filter(Boolean))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;type.appendChild(o)});
+ render();
+}
+search.addEventListener('input',render);type.addEventListener('change',render);load();
+</script>
 </body></html>
