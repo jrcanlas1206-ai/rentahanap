@@ -12,40 +12,30 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 @media(max-width:540px){.wrap{padding:0 15px}.hero{padding:42px 0}.hero h1{font-size:40px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.cards{grid-template-columns:1fr}.photo{height:180px}.sectionhead{align-items:flex-start;flex-direction:column}.filters>*{flex:1;min-width:130px}.nav{height:65px}.brand{font-size:19px}}
 </style>
 </head><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>
+
 <script type="module">
-  import { createClient } from
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  window.supabaseReady = import(
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+  ).then(({ createClient }) => {
+    const SUPABASE_URL =
+      'https://negpzbenqxcosmsmhfzx.supabase.co';
 
-  const SUPABASE_URL =
-    'https://negpzbenqxcosmsmhfzx.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY =
+      'sb_publishable__5AGM2PrnxXHKj-rUxoKqw_gQ8zQ7dm';
 
-  const SUPABASE_PUBLISHABLE_KEY =
-    'sb_publishable__5AGM2PrnxXHKj-rUxoKqw_gQ8zQ7dm';
-
-  const supabase = createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
-
-  window.supabaseClient = supabase;
-
-  async function testConnection() {
-    const { data, error } = await supabase
-      .from('properties')
-      .select('id, title, monthly_rent, city, status')
-      .limit(5);
-
-    if (error) {
-      console.error('Supabase connection error:', error.message);
-      return;
-    }
+    window.supabaseClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
 
     console.log('Rentahanap Supabase connected!');
-    console.log('Properties:', data);
-  }
-
-  testConnection();
+    return window.supabaseClient;
+  }).catch(error => {
+    console.error('Supabase initialization failed:', error);
+    throw error;
+  });
 </script>
+
 
 <body>
 <header><div class="wrap nav"><div class="brand"><div class="logo">⌂</div>Rentahanap</div><nav class="navlinks"><a href="#rentals">Find a rental</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav><button class="btn" onclick="openModal('postModal')">List your property</button></div></header>
@@ -63,22 +53,120 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 <div class="modalback" id="reportModal"><div class="modal"><div class="modalhead"><h2>Report a suspicious listing</h2><button class="close" onclick="closeModal('reportModal')">×</button></div><p class="notice" id="reportListingName">Help us review this listing. Please share factual details and do not include sensitive personal information.</p><div class="field"><label>REASON FOR REPORT</label><select id="reportReason"><option>Fake property or misleading photos</option><option>Person pretending to be the owner</option><option>Asked for deposit before viewing</option><option>Hidden or excessive finder fee</option><option>Property unavailable or already occupied</option><option>Suspicious payment request</option><option>Other concern</option></select></div><div class="field"><label>DETAILS (OPTIONAL)</label><textarea id="reportDetails" rows="3" placeholder="Describe what happened..."></textarea></div><button class="btn" onclick="submitDemo('reportSuccess')">Send report (demo)</button><div class="successmsg" id="reportSuccess">Demo report recorded in this page only. A live version will send it to the moderation team.</div></div></div>
 <div class="modalback" id="contactModal"><div class="modal"><div class="modalhead"><h2>Contact property owner</h2><button class="close" onclick="closeModal('contactModal')">×</button></div><p id="contactName" class="notice">Listing contact details</p><div class="field"><label>YOUR MESSAGE</label><textarea id="contactMessage" rows="4" placeholder="Hi, is this property still available? May I schedule a viewing?"></textarea></div><button class="btn" onclick="submitDemo('contactSuccess')">Send inquiry (demo)</button><div class="successmsg" id="contactSuccess">Demo inquiry prepared locally. No message was sent. In the live platform, this will use authenticated in-platform messaging.</div></div></div>
 <script>
-const listings=[
-{id:1,title:"Bright studio near Ortigas",type:"Apartment",price:9500,location:"Pasig City, Metro Manila",status:"verified",emoji:"🏢",details:"Furnished · Own CR · Near transport",owner:"Sample landlord"},
-{id:2,title:"Private room in shared home",type:"Room",price:5500,location:"Mandaluyong City, Metro Manila",status:"verified",emoji:"🛏️",details:"Wi-Fi · Shared kitchen · Utilities separate",owner:"Sample landlord"},
-{id:3,title:"Female bedspace near university",type:"Bedspace",price:2800,location:"Manila City, Metro Manila",status:"review",emoji:"🛌",details:"Shared room · Bunk beds · Curfew applies",owner:"Sample poster"},
-{id:4,title:"Compact condo unit",type:"Condo",price:14500,location:"Taguig City, Metro Manila",status:"verified",emoji:"🏙️",details:"Air-conditioned · 1 bedroom · Building amenities",owner:"Sample landlord"},
-{id:5,title:"Budget room for working tenants",type:"Room",price:4200,location:"Quezon City, Metro Manila",status:"verified",emoji:"🏠",details:"Private room · Shared bathroom · Near jeepney route",owner:"Sample landlord"},
-{id:6,title:"Student dormitory bed",type:"Dormitory",price:3500,location:"Cebu City, Cebu",status:"review",emoji:"🏘️",details:"Shared facilities · Study area · Utilities included",owner:"Sample poster"}
-];
-function peso(n){return "₱"+n.toLocaleString("en-PH")}
-function renderListings(){const loc=(document.getElementById('filterLocation').value||'').toLowerCase();const type=document.getElementById('filterType').value;const budget=Number(document.getElementById('filterBudget').value||0);const status=document.getElementById('filterStatus').value;const data=listings.filter(x=>(!loc||(x.location+" "+x.title).toLowerCase().includes(loc))&&(!type||x.type===type)&&(!budget||x.price<=budget)&&(!status||x.status===status));document.getElementById('resultCount').textContent=`Showing ${data.length} sample listing${data.length===1?'':'s'} · Sample data only`;document.getElementById('listingGrid').innerHTML=data.length?data.map(x=>`<article class="card"><div class="photo"><span>${x.emoji}</span><span class="tag ${x.status==='review'?'pending':''}">${x.status==='verified'?'✓ VERIFIED SAMPLE':'◷ UNDER REVIEW SAMPLE'}</span><button class="heart" aria-label="Save listing" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button></div><div class="cardbody"><div class="price">${peso(x.price)} <small>/ month</small></div><h3>${x.title}</h3><div class="location">📍 ${x.location}</div><div class="meta"><span>${x.type}</span><span>${x.details}</span></div><div class="cardactions"><button class="btn" onclick="contactListing(${x.id})">Inquire</button><button class="textbtn" onclick="reportListing(${x.id})">⚑ Report</button></div></div></article>`).join(''):'<div class="empty">No sample listings match your filters. Try a wider location or budget.</div>'}
-function searchFromHero(){document.getElementById('filterLocation').value=document.getElementById('heroLocation').value;document.getElementById('filterType').value=document.getElementById('heroType').value;document.getElementById('filterBudget').value=document.getElementById('heroBudget').value;renderListings();document.getElementById('rentals').scrollIntoView({behavior:'smooth'})}
-function openModal(id){document.getElementById(id).classList.add('show')}function closeModal(id){document.getElementById(id).classList.remove('show')}
-function submitDemo(id){document.getElementById(id).classList.add('show')}
-function reportListing(id){const x=listings.find(a=>a.id===id);document.getElementById('reportListingName').textContent=`Reporting: ${x.title} · ${x.location}. Share factual details. Do not include sensitive personal information.`;document.getElementById('reportSuccess').classList.remove('show');openModal('reportModal')}
-function contactListing(id){const x=listings.find(a=>a.id===id);document.getElementById('contactName').textContent=`${x.title} · ${x.location} · ${peso(x.price)}/month. This is a sample listing; no real owner is connected.`;document.getElementById('contactSuccess').classList.remove('show');openModal('contactModal')}
-document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
-renderListings();
+
+let listings = [];
+
+async function loadListings() {
+  const grid = document.getElementById('listingGrid');
+  const count = document.getElementById('resultCount');
+
+  grid.innerHTML = '<div class="empty">Loading real property listings...</div>';
+
+  try {
+    const supabase = await window.supabaseReady;
+
+    const { data, error } = await supabase
+      .from('properties')
+      .select(`
+        id,
+        title,
+        description,
+        property_type,
+        monthly_rent,
+        city,
+        province,
+        barangay,
+        bedrooms,
+        bathrooms,
+        verification_status
+      `)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    listings = (data || []).map(p => ({
+      id: p.id,
+      title: p.title,
+      type: p.property_type,
+      price: Number(p.monthly_rent),
+      location: [p.barangay, p.city, p.province]
+        .filter(Boolean).join(', '),
+      details: [
+        p.bedrooms != null ? `${p.bedrooms} bedrooms` : '',
+        p.bathrooms != null ? `${p.bathrooms} bathrooms` : '',
+        p.description || ''
+      ].filter(Boolean).join(' · '),
+      status: p.verification_status || 'pending',
+      emoji: '🏠'
+    }));
+
+    renderListings();
+
+  } catch (error) {
+    console.error('Failed to load properties:', error);
+    count.textContent = 'Unable to load property listings.';
+    grid.innerHTML = `
+      <div class="empty">
+        Unable to retrieve listings.
+        Please refresh the page.
+      </div>`;
+  }
+}
+
+function peso(n) {
+  return '₱' + Number(n).toLocaleString('en-PH');
+}
+
+function renderListings() {
+  const loc = (document.getElementById('filterLocation').value || '').toLowerCase();
+  const type = document.getElementById('filterType').value;
+  const budget = Number(document.getElementById('filterBudget').value || 0);
+
+  const data = listings.filter(x =>
+    (!loc || (x.location + ' ' + x.title).toLowerCase().includes(loc)) &&
+    (!type || x.type === type) &&
+    (!budget || x.price <= budget)
+  );
+
+  document.getElementById('resultCount').textContent =
+    `Showing ${data.length} approved property listings`;
+
+  document.getElementById('listingGrid').innerHTML =
+    data.length
+      ? data.map(x => `
+        <article class="card">
+          <div class="photo">
+            <span>${x.emoji}</span>
+            <span class="tag">${x.status === 'verified' ? '✓ VERIFIED' : 'APPROVED'}</span>
+          </div>
+          <div class="cardbody">
+            <div class="price">${peso(x.price)} <small>/ month</small></div>
+            <h3>${escapeHTML(x.title)}</h3>
+            <div class="location">📍 ${escapeHTML(x.location)}</div>
+            <div class="meta">
+              <span>${escapeHTML(x.type || 'Property')}</span>
+              <span>${escapeHTML(x.details)}</span>
+            </div>
+            <div class="cardactions">
+              <button class="btn" onclick="contactListing('${x.id}')">Inquire</button>
+              <button class="textbtn" onclick="reportListing('${x.id}')">⚑ Report</button>
+            </div>
+          </div>
+        </article>
+      `).join('')
+      : '<div class="empty">No approved properties available yet.</div>';
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+loadListings();
 </script>
 </body></html>
