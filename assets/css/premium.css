@@ -265,3 +265,45 @@ body:has(#loginPanel) .batch-status.failed{background:#fff0ef}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ===== Polish layer: mobile nav, skeletons, accessibility, motion ===== */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:var(--brand-900);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px;color:#fff}
+.navtoggle{display:none;width:44px;height:44px;border:1px solid var(--stroke-strong);border-radius:12px;background:#fff;color:var(--brand-800);align-items:center;justify-content:center;padding:0;flex-shrink:0}
+.navtoggle span,.navtoggle span:before,.navtoggle span:after{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .2s,background .2s}
+.navtoggle span{position:relative}.navtoggle span:before,.navtoggle span:after{content:"";position:absolute;left:0}
+.navtoggle span:before{top:-6px}.navtoggle span:after{top:6px}
+.navtoggle[aria-expanded="true"] span{background:transparent}
+.navtoggle[aria-expanded="true"] span:before{top:0;transform:rotate(45deg)}
+.navtoggle[aria-expanded="true"] span:after{top:0;transform:rotate(-45deg)}
+@media(max-width:820px){
+  .nav{flex-wrap:wrap;row-gap:0}
+  .navtoggle{display:inline-flex;order:3}
+  .navright{order:2;margin-left:auto}
+  .navlinks{display:none;order:4;flex:0 0 100%;flex-direction:column;align-items:stretch;gap:0;padding:6px 0 14px;border-top:1px solid var(--stroke)}
+  .navlinks.open{display:flex;animation:navIn .18s ease}
+  .navlinks a{padding:14px 4px;font-size:15px;border-bottom:1px solid #f0f4f1}
+}
+.nav-account{display:none!important}
+@media(max-width:560px){.navright .btn.line{display:none}.nav-account{display:block!important;font-weight:800!important;color:var(--brand-800)!important;border-bottom:0!important}}
+@keyframes navIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* Skeleton loading cards */
+.sk-card{background:#fff;border:1px solid var(--stroke);border-radius:19px;overflow:hidden}
+.sk-photo,.sk-line{background:linear-gradient(90deg,#edf3ee 25%,#f7faf7 50%,#edf3ee 75%);background-size:200% 100%;animation:shimmer 1.4s ease-in-out infinite}
+.sk-photo{height:205px}.sk-body{padding:18px;display:grid;gap:11px}
+.sk-line{height:12px;border-radius:8px}.sk-line.lg{height:22px;width:42%}.sk-line.md{width:78%}.sk-line.sm{width:55%}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* Typographic refinements */
+.price,.results,.budget-copy,.trustitem b{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+.card:focus-within{border-color:#9cc7ab;box-shadow:var(--shadow-card)}
+
+/* Respect reduced-motion preferences */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .card:hover,.btn:hover{transform:none}
+}
