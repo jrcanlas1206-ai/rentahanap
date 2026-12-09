@@ -5,6 +5,15 @@
 <title>Rentahanap Admin</title><meta name="robots" content="noindex,nofollow">
 <style>
 :root{--g:#145c43;--ink:#18251f;--muted:#68766f;--line:#e4ebe6;--bg:#f7faf8}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,Arial;color:var(--ink)}.wrap{max-width:1050px;margin:auto;padding:25px 18px}header{background:white;border-bottom:1px solid var(--line)}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:850;color:var(--g);font-size:21px}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:700;background:var(--g);color:white}button.alt{background:#edf5ef;color:var(--g)}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;margin:6px 0 12px}label{font-size:12px;font-weight:700}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.item{border-top:1px solid var(--line);padding:14px 0}.muted{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.bad{background:#a72d2d}.msg{margin:12px 0;padding:12px;border-radius:9px;background:#edf5ef;font-size:13px}.hidden{display:none}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+
+/* Premium Rentahanap moderation workspace */
+:root{--g:#105f45;--ink:#172820;--muted:#68776e;--line:#e4ece6;--bg:#f5f9f6;--mint:#eaf5ee}
+body{background:radial-gradient(circle at 90% 0,#eaf5ee 0,transparent 34%),#f5f9f6;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 5px 22px #173c2a0b}.wrap{max-width:1180px;padding:26px 22px}.nav{min-height:52px}.brand{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-.6px}.brand:before{content:'⌂';width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--g);color:white;font-size:21px;box-shadow:0 6px 16px #105f4530}
+button{border-radius:11px;padding:11px 16px;box-shadow:0 5px 13px #105f4515;transition:transform .15s,box-shadow .15s,background .15s}button:hover{transform:translateY(-1px);box-shadow:0 8px 18px #105f4520}button.alt{background:#eaf5ee;color:#145d42;box-shadow:none}button.bad{background:#a72d2d;color:#fff}.panel{border:1px solid #e3ece5;border-radius:18px;padding:22px;box-shadow:0 8px 25px #183e2b08;background:rgba(255,255,255,.96)}h1{font-size:30px;letter-spacing:-1px;margin:10px 0 5px}h2{font-size:19px;letter-spacing:-.4px;margin:0 0 8px}label{display:block;color:#526359;font-size:10px;letter-spacing:.7px;text-transform:uppercase}input{border-color:#dfe9e2;border-radius:11px;background:#fbfdfb;transition:border .15s,box-shadow .15s}input:focus{outline:0;border-color:#71ad89;box-shadow:0 0 0 3px #e5f3e9}.muted{color:#718077;line-height:1.6}.grid{gap:18px}.item{border-top:1px solid #e9efea;padding:17px 0}.item:first-child{border-top:0}.item b{font-size:15px}.item p{line-height:1.6}.actions{margin-top:12px}.msg{border:1px solid #dbece0;border-radius:12px;background:#f0f8f2;color:#225b3d;line-height:1.55}.hidden{display:none!important}#loginPanel{max-width:510px;margin:60px auto;padding:28px}#loginPanel h2{font-size:23px}#adminPanel>h1{margin-top:28px}#adminPanel>.grid{align-items:start}
+@media(max-width:700px){.wrap{padding:18px 14px}.nav{align-items:center}.nav a{font-size:12px}#loginPanel{margin:35px auto;padding:20px}.panel{padding:17px}}
+
+.import-panel{margin:22px 0;background:linear-gradient(135deg,#fff,#f4faf5)}.import-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.eyebrow{font-size:9px;font-weight:850;letter-spacing:1.2px;color:#287653}.import-head h2{margin:6px 0}.import-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#e6f3ea;color:#176342;font-size:22px}.import-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}.import-fields>div{min-width:0}.import-fields .wide{grid-column:1/-1}.import-fields input{width:100%;margin-top:6px}.import-help{font-size:11px;line-height:1.7;color:#6b7b71;background:#f3f8f4;border-radius:11px;padding:12px;margin:15px 0}.import-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.import-history{border-top:1px solid #e5eee7;margin-top:18px;padding-top:14px}.batch-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee;font-size:12px}.batch-row b{display:block}.batch-row small{color:#758279}.batch-status{font-size:10px;font-weight:800;color:#236545;text-transform:uppercase}.batch-status.failed{color:#a13d36}@media(max-width:650px){.import-fields{grid-template-columns:1fr}.import-fields .wide{grid-column:auto}.import-head{align-items:center}.batch-row{align-items:flex-start}}
 </style>
 <script type="module">
 window.supabaseReady=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient})=>createClient('https://negpzbenqxcosmsmhfzx.supabase.co','sb_publishable__5AGM2PrnxXHKj-rUxoKqw_gQ8zQ7dm'));
@@ -14,14 +23,19 @@ window.supabaseReady=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@
 <header><div class="wrap nav"><div class="brand">⌂ Rentahanap · Admin</div><div><a href="/" style="margin-right:14px;color:#145c43">View website</a><button class="alt" onclick="logout()">Log out</button></div></div></header>
 <main class="wrap">
 <section class="panel" id="loginPanel"><h2>Administrator sign in</h2><p class="muted">This page is restricted to accounts explicitly assigned the admin role by the platform owner.</p><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button onclick="login()">Sign in</button><div id="loginMsg" class="msg hidden"></div></section>
-<section id="adminPanel" class="hidden"><h1>Moderation dashboard</h1><p id="adminIdentity" class="muted"></p><div class="grid"><section class="panel"><h2>Pending rental listings</h2><div id="pending">Loading…</div></section><section class="panel"><h2>Community reports</h2><div id="reports">Loading…</div></section></div></section>
+<section id="adminPanel" class="hidden"><h1>Moderation dashboard</h1><p id="adminIdentity" class="muted"></p>
+<section class="panel import-panel"><div class="import-head"><div><span class="eyebrow">AUTHORIZED SOURCES ONLY</span><h2>Import rental listings from CSV</h2><p class="muted">Stage a permitted partner or owner-provided CSV for review. Imported rows are not published automatically.</p></div><span class="import-icon">⇧</span></div>
+<div class="import-fields"><div><label for="importSource">Source / partner name *</label><input id="importSource" placeholder="e.g. Authorized property partner"></div><div><label for="importSourceUrl">Source website or feed URL</label><input id="importSourceUrl" type="url" placeholder="https://..."></div><div class="wide"><label for="importPermission">Permission / license reference *</label><input id="importPermission" placeholder="Agreement, email authorization, or license reference"></div><div class="wide"><label for="importCsv">CSV file *</label><input id="importCsv" type="file" accept=".csv,text/csv"></div></div>
+<p class="import-help">Required CSV headers: <code>title</code>, <code>monthly_rent</code>, <code>property_type</code>, and <code>city</code>. Recommended: <code>external_listing_id</code>, <code>description</code>, <code>province</code>, <code>barangay</code>, <code>address</code>, <code>bedrooms</code>, <code>bathrooms</code>, <code>furnishing</code>, <code>source_url</code>. Use only listing text, contact details and photos you have permission to process.</p>
+<div class="import-actions"><button id="importButton" onclick="stageCSVImport()">Validate and stage CSV</button><span id="importStatus" class="muted" aria-live="polite"></span></div><div id="importHistory" class="import-history">Loading import history…</div></section>
+<div class="grid"><section class="panel"><h2>Pending rental listings</h2><div id="pending">Loading…</div></section><section class="panel"><h2>Community reports</h2><div id="reports">Loading…</div></section></div></section>
 </main>
 <script>
 let db=null,user=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(id,t){$(id).textContent=t;$(id).classList.remove('hidden')}
-async function checkRole(){const {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();if(error||data?.role!=='admin'){user=null;await db.auth.signOut();message('loginMsg','This account does not have administrator access.');return false}$('loginPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('adminIdentity').textContent='Signed in as '+(data.full_name||user.email);await refresh();return true}
+async function checkRole(){const {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();if(error||data?.role!=='admin'){user=null;await db.auth.signOut();message('loginMsg','This account does not have administrator access.');return false}$('loginPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('adminIdentity').textContent='Signed in as '+(data.full_name||user.email);await refresh();await loadImportHistory();return true}
 async function login(){try{db=await window.supabaseReady;const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await checkRole()}catch(e){message('loginMsg',e.message||'Unable to sign in.')}}
 async function logout(){if(db)await db.auth.signOut();user=null;$('adminPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden')}
 async function refresh(){await Promise.all([loadPending(),loadReports()])}
@@ -30,5 +44,60 @@ async function moderate(id,approve){const patch=approve?{status:'approved',verif
 async function loadReports(){const {data,error}=await db.from('reports').select('id,property_id,reason,details,status,created_at').in('status',['open','investigating']).order('created_at',{ascending:true});if(error){$('reports').textContent=error.message;return}$('reports').innerHTML=(data||[]).length?data.map(x=>'<article class="item"><b>'+esc(x.reason)+'</b><p class="muted">'+esc(x.details||'No additional details')+'</p><p class="muted">Property ID: '+esc(x.property_id)+'</p><div class="actions"><button class="alt" onclick="setReport(\''+x.id+'\',\'investigating\')">Investigating</button><button onclick="setReport(\''+x.id+'\',\'resolved\')">Resolve</button><button class="bad" onclick="setReport(\''+x.id+'\',\'dismissed\')">Dismiss</button></div></article>').join(''):'<p class="muted">No open reports.</p>'}
 async function setReport(id,status){const {error}=await db.from('reports').update({status}).eq('id',id);if(error)alert(error.message);else refresh()}
 (async()=>{db=await window.supabaseReady;const {data}=await db.auth.getSession();if(data.session){user=data.session.user;await checkRole()}})();
+
+function parseCSV(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}else if(c!=='\\r')cell+=c}
+ row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);
+ if(quoted)throw new Error('The CSV contains an unfinished quoted field.');
+ if(!rows.length)throw new Error('The CSV file is empty.');
+ const headers=rows.shift().map(x=>x.replace(/^\uFEFF/,'').trim().toLowerCase().replace(/[ -]+/g,'_'));
+ if(new Set(headers).size!==headers.length)throw new Error('The CSV has duplicate column names.');
+ return rows.map(values=>Object.fromEntries(headers.map((key,i)=>[key,(values[i]||'').trim()])));
+}
+function field(row,names){for(const n of names){if(row[n]!=null&&row[n]!=='')return row[n]}return ''}
+function normalizeKey(title,address,city,province,rent){return [title,address,city,province,String(rent)].map(v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()).join('|')}
+async function loadImportHistory(){
+ const {data,error}=await db.from('property_import_batches').select('id,source_name,status,total_rows,accepted_rows,rejected_rows,created_at').order('created_at',{ascending:false}).limit(10);
+ if(error){$('importHistory').textContent='Could not load import history: '+error.message;return}
+ $('importHistory').innerHTML=(data||[]).length?'<b>Recent import batches</b>'+(data||[]).map(x=>'<div class="batch-row"><div><b>'+esc(x.source_name)+'</b><small>'+new Date(x.created_at).toLocaleString()+' · '+x.total_rows+' rows · '+x.accepted_rows+' staged · '+x.rejected_rows+' flagged</small></div><span class="batch-status '+(x.status==='failed'?'failed':'')+'">'+esc(x.status)+'</span></div>').join(''):'<p class="muted">No CSV imports yet.</p>';
+}
+async function stageCSVImport(){
+ const button=$('importButton');button.disabled=true;$('importStatus').textContent='Validating CSV…';
+ try{
+  if(!user)throw new Error('Sign in with an administrator account first.');
+  const sourceName=$('importSource').value.trim(),sourceUrl=$('importSourceUrl').value.trim(),permission=$('importPermission').value.trim(),file=$('importCsv').files?.[0];
+  if(sourceName.length<2)throw new Error('Enter the source or partner name.');
+  if(permission.length<3)throw new Error('Enter the permission or licensing reference before importing.');
+  if(!file)throw new Error('Choose a CSV file first.');
+  if(file.size>5*1024*1024)throw new Error('CSV files must be 5 MB or smaller.');
+  const parsed=parseCSV(await file.text());if(!parsed.length)throw new Error('The CSV has a header but no data rows.');
+  const required=['title','monthly_rent','property_type','city'];const missing=required.filter(k=>!Object.keys(parsed[0]).includes(k));if(missing.length)throw new Error('Missing required CSV columns: '+missing.join(', '));
+  const {data:batch,error:batchError}=await db.from('property_import_batches').insert({created_by:user.id,source_name:sourceName,source_url:sourceUrl||null,permission_reference:permission,total_rows:parsed.length,status:'processing'}).select('id').single();
+  if(batchError)throw batchError;
+  const {data:existing,error:existingError}=await db.from('properties').select('title,monthly_rent,city,province,barangay,address,source_name,source_listing_id').limit(5000);
+  if(existingError)throw existingError;
+  const keys=new Set((existing||[]).map(x=>normalizeKey(x.title,x.address||x.barangay,x.city,x.province,x.monthly_rent)));
+  const sourceIds=new Set((existing||[]).filter(x=>x.source_name===sourceName&&x.source_listing_id).map(x=>x.source_listing_id));
+  const seenKeys=new Set(),seenIds=new Set();
+  const rows=parsed.map((raw,index)=>{
+   const title=field(raw,['title','property_title','listing_title']),rentRaw=field(raw,['monthly_rent','rent','price']).replace(/[₱, ]/g,''),rent=Number(rentRaw),city=field(raw,['city','municipality']);
+   const province=field(raw,['province']),barangay=field(raw,['barangay','brgy']),address=field(raw,['address','full_address']),external=field(raw,['external_listing_id','source_listing_id','listing_id']);
+   const key=normalizeKey(title,address||barangay,city,province,rent);let status='pending',notes=[];
+   if(!title||!Number.isFinite(rent)||rent<=0||!field(raw,['property_type','type'])||!city){status='needs_review';notes.push('Missing or invalid title, rent, property type, or city.')}
+   if((external&&(sourceIds.has(external)||seenIds.has(external)))||keys.has(key)||seenKeys.has(key)){status='duplicate';notes.push('Possible duplicate based on source listing ID or matching title, location and rent.')}
+   if(external)seenIds.add(external);if(key)seenKeys.add(key);
+   return {batch_id:batch.id,external_listing_id:external||null,row_number:index+1,row_data:raw,normalized_title:title||null,normalized_address:[address,barangay,city,province].filter(Boolean).join(', ')||null,monthly_rent:Number.isFinite(rent)&&rent>0?rent:null,duplicate_key:key,status,review_notes:notes.join(' ')||null};
+  });
+  let staged=0;
+  for(let i=0;i<rows.length;i+=100){const {error}=await db.from('property_import_rows').insert(rows.slice(i,i+100));if(error)throw error;staged+=Math.min(100,rows.length-i)}
+  const duplicates=rows.filter(x=>x.status==='duplicate').length,needsReview=rows.filter(x=>x.status==='needs_review').length,ready=rows.length-duplicates-needsReview;
+  const {error:updateError}=await db.from('property_import_batches').update({status:'completed',accepted_rows:ready,rejected_rows:duplicates+needsReview,completed_at:new Date().toISOString()}).eq('id',batch.id);
+  if(updateError)throw updateError;
+  $('importStatus').textContent='Staged '+staged+' rows: '+ready+' ready for review, '+duplicates+' possible duplicates, '+needsReview+' needing attention. Nothing was published.';
+  await loadImportHistory();
+ }catch(e){$('importStatus').textContent=e.message||'CSV import failed.'}
+ finally{button.disabled=false}
+}
 </script>
 </body></html>
