@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rentahanap Admin</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--g:#145c43;--ink:#18251f;--muted:#68766f;--line:#e4ebe6;--bg:#f7faf8}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,Arial;color:var(--ink)}.wrap{max-width:1050px;margin:auto;padding:25px 18px}header{background:white;border-bottom:1px solid var(--line)}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:850;color:var(--g);font-size:21px}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:700;background:var(--g);color:white}button.alt{background:#edf5ef;color:var(--g)}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;margin:6px 0 12px}label{font-size:12px;font-weight:700}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.item{border-top:1px solid var(--line);padding:14px 0}.muted{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.bad{background:#a72d2d}.msg{margin:12px 0;padding:12px;border-radius:9px;background:#edf5ef;font-size:13px}.hidden{display:none}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+<script type="module">
+window.supabaseReady=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient})=>createClient('https://negpzbenqxcosmsmhfzx.supabase.co','sb_publishable__5AGM2PrnxXHKj-rUxoKqw_gQ8zQ7dm'));
+</script>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand">⌂ Rentahanap · Admin</div><div><a href="/" style="margin-right:14px;color:#145c43">View website</a><button class="alt" onclick="logout()">Log out</button></div></div></header>
+<main class="wrap">
+<section class="panel" id="loginPanel"><h2>Administrator sign in</h2><p class="muted">This page is restricted to accounts explicitly assigned the admin role by the platform owner.</p><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button onclick="login()">Sign in</button><div id="loginMsg" class="msg hidden"></div></section>
+<section id="adminPanel" class="hidden"><h1>Moderation dashboard</h1><p id="adminIdentity" class="muted"></p><div class="grid"><section class="panel"><h2>Pending rental listings</h2><div id="pending">Loading…</div></section><section class="panel"><h2>Community reports</h2><div id="reports">Loading…</div></section></div></section>
+</main>
+<script>
+let db=null,user=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(id,t){$(id).textContent=t;$(id).classList.remove('hidden')}
+async function checkRole(){const {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();if(error||data?.role!=='admin'){user=null;await db.auth.signOut();message('loginMsg','This account does not have administrator access.');return false}$('loginPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('adminIdentity').textContent='Signed in as '+(data.full_name||user.email);await refresh();return true}
+async function login(){try{db=await window.supabaseReady;const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await checkRole()}catch(e){message('loginMsg',e.message||'Unable to sign in.')}}
+async function logout(){if(db)await db.auth.signOut();user=null;$('adminPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden')}
+async function refresh(){await Promise.all([loadPending(),loadReports()])}
+async function loadPending(){const {data,error}=await db.from('properties').select('id,title,description,property_type,monthly_rent,city,province,barangay,owner_id,created_at').eq('status','pending').order('created_at',{ascending:true});if(error){$('pending').textContent=error.message;return}$('pending').innerHTML=(data||[]).length?data.map(x=>'<article class="item"><b>'+esc(x.title)+'</b><p class="muted">'+esc(x.property_type)+' · ₱'+Number(x.monthly_rent).toLocaleString('en-PH')+'/month<br>'+esc([x.barangay,x.city,x.province].filter(Boolean).join(', '))+'</p><p>'+esc(x.description)+'</p><div class="actions"><button onclick="moderate(\''+x.id+'\',true)">Approve & publish</button><button class="bad" onclick="moderate(\''+x.id+'\',false)">Reject</button></div></article>').join(''):'<p class="muted">No pending listings.</p>'}
+async function moderate(id,approve){const patch=approve?{status:'approved',verification_status:'unverified'}:{status:'rejected',verification_status:'rejected'};const {error}=await db.from('properties').update(patch).eq('id',id);if(error)alert(error.message);else refresh()}
+async function loadReports(){const {data,error}=await db.from('reports').select('id,property_id,reason,details,status,created_at').in('status',['open','investigating']).order('created_at',{ascending:true});if(error){$('reports').textContent=error.message;return}$('reports').innerHTML=(data||[]).length?data.map(x=>'<article class="item"><b>'+esc(x.reason)+'</b><p class="muted">'+esc(x.details||'No additional details')+'</p><p class="muted">Property ID: '+esc(x.property_id)+'</p><div class="actions"><button class="alt" onclick="setReport(\''+x.id+'\',\'investigating\')">Investigating</button><button onclick="setReport(\''+x.id+'\',\'resolved\')">Resolve</button><button class="bad" onclick="setReport(\''+x.id+'\',\'dismissed\')">Dismiss</button></div></article>').join(''):'<p class="muted">No open reports.</p>'}
+async function setReport(id,status){const {error}=await db.from('reports').update({status}).eq('id',id);if(error)alert(error.message);else refresh()}
+(async()=>{db=await window.supabaseReady;const {data}=await db.auth.getSession();if(data.session){user=data.session.user;await checkRole()}})();
+</script>
+</body></html>
