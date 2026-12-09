@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "https://rentahanap.vercel.app",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-rental-cron-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
@@ -51,13 +51,31 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) return json({ error: "Server configuration is incomplete." }, 500);
-  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!token) return json({ error: "Administrator sign-in is required." }, 401);
   const db = createClient(url, key, { auth: { persistSession:false, autoRefreshToken:false } });
-  const { data: auth, error: authError } = await db.auth.getUser(token);
-  if (authError || !auth.user) return json({ error: "Your session is invalid or expired." }, 401);
-  const { data: profile, error: profileError } = await db.from("profiles").select("role").eq("id",auth.user.id).maybeSingle();
-  if (profileError || profile?.role !== "admin") return json({ error: "Only Rentahanap administrators can run source collection." }, 403);
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const cronToken = req.headers.get("x-rental-cron-secret") || "";
+  let actorId: string | null = null;
+  let triggerType: "manual" | "scheduled" = "manual";
+  let authorized = false;
+  if (cronToken) {
+    const { data: authRow, error: authRowError } = await db.from("rental_bot_cron_auth").select("secret_hash").eq("id",true).maybeSingle();
+    if (authRowError) return json({ error: "Scheduled authentication is unavailable." }, 500);
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cronToken));
+    const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2,"0")).join("");
+    if (authRow?.secret_hash && hash.length === authRow.secret_hash.length) {
+      let diff = 0; for (let i=0;i<hash.length;i++) diff |= hash.charCodeAt(i) ^ authRow.secret_hash.charCodeAt(i);
+      authorized = diff === 0;
+    }
+    triggerType = "scheduled";
+  } else if (token) {
+    const { data: auth, error: authError } = await db.auth.getUser(token);
+    if (authError || !auth.user) return json({ error: "Your session is invalid or expired." }, 401);
+    const { data: profile, error: profileError } = await db.from("profiles").select("role").eq("id",auth.user.id).maybeSingle();
+    if (profileError || profile?.role !== "admin") return json({ error: "Only Rentahanap administrators can run source collection." }, 403);
+    actorId = auth.user.id;
+    authorized = true;
+  }
+  if (!authorized) return json({ error: "Administrator sign-in or valid scheduled-job authentication is required." }, 401);
   const body = await req.json().catch(() => ({}));
   const sourceId = typeof body?.sourceId === "string" ? body.sourceId : null;
   let query = db.from("rental_sources").select("*").eq("is_enabled",true).order("created_at",{ascending:true});
@@ -69,7 +87,7 @@ Deno.serve(async (req: Request) => {
   for (const source of sources) {
     let runId:string|null=null, batchId:string|null=null;
     try {
-      const {data:run,error:runError}=await db.from("rental_source_runs").insert({source_id:source.id,source_name:source.name,triggered_by:auth.user.id,trigger_type:"manual",status:"running"}).select("id").single();
+      const {data:run,error:runError}=await db.from("rental_source_runs").insert({source_id:source.id,source_name:source.name,triggered_by:actorId,trigger_type:triggerType,status:"running"}).select("id").single();
       if(runError) throw runError; runId=run.id;
       const feedUrl=safeFeedUrl(source.feed_url), controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),12000);
       let response:Response;
@@ -109,7 +127,7 @@ Deno.serve(async (req: Request) => {
           duplicate_key:key||null,status,review_notes:notes.join(" ")||null};
       });
       const {data:batch,error:batchError}=await db.from("property_import_batches").insert({
-        created_by:auth.user.id,source_name:source.name,source_url:feedUrl,permission_reference:source.permission_reference,status:"processing",total_rows:normalized.length
+        created_by:actorId,source_name:source.name,source_url:feedUrl,permission_reference:source.permission_reference,status:"processing",total_rows:normalized.length
       }).select("id").single();
       if(batchError) throw batchError; batchId=batch.id;
       const stagedRows=normalized.map((r:any)=>({...r,batch_id:batchId}));
