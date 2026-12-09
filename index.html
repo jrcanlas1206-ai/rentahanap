@@ -127,10 +127,10 @@ window.supabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-j
 
 <div class="modalback" id="reportModal"><div class="modal"><div class="modalhead"><h2>Report a listing</h2><button class="close" onclick="closeModal('reportModal')">×</button></div><p id="reportListingName" class="notice"></p><div class="field"><label>REASON</label><select id="reportReason"><option>Fake property or misleading photos</option><option>Person pretending to be the owner</option><option>Asked for deposit before viewing</option><option>Hidden or excessive finder fee</option><option>Property unavailable or already occupied</option><option>Suspicious payment request</option><option>Other concern</option></select></div><div class="field"><label>DETAILS</label><textarea id="reportDetails" rows="3" maxlength="2000" placeholder="Describe what happened. Do not include sensitive personal information."></textarea></div><button class="btn full" onclick="sendReport()">Submit report</button><div class="msg" id="reportMessage"></div></div></div>
 
-<div class="modalback" id="dashboardModal"><div class="modal wide"><div class="modalhead"><div><h2>My Rentahanap</h2><p class="tiny" id="dashEmail"></p></div><button class="close" onclick="closeModal('dashboardModal')">×</button></div><div class="inline" style="margin-bottom:14px"><button class="btn small" onclick="refreshDashboard()">Refresh dashboard</button><button class="btn line small" onclick="signOut()">Log out</button></div><div class="dashgrid"><div class="dashbox"><h3>My property listings</h3><div id="myListings">Loading…</div></div><div class="dashbox"><h3>Inquiries about my properties</h3><div id="myInquiries">Loading…</div></div><div class="dashbox"><h3>My sent inquiries</h3><div id="sentInquiries">Loading…</div></div><div class="dashbox"><h3>My reports</h3><div id="myReports">Loading…</div></div></div></div></div>
+<div class="modalback" id="dashboardModal"><div class="modal wide"><div class="modalhead"><div><span class="eyebrow-dark">YOUR ACCOUNT</span><h2 id="dashGreeting">My Rentahanap</h2><p class="tiny" id="dashEmail"></p></div><button class="close" onclick="closeModal('dashboardModal')">×</button></div><div class="inline" style="margin-bottom:14px"><button class="btn light small hidden" id="adminDashboardBtn" onclick="window.location.href='/admin.html'">⚙ Admin dashboard</button><button class="btn small" onclick="refreshDashboard()">Refresh dashboard</button><button class="btn line small" onclick="signOut()">Log out</button></div><div class="dashgrid"><div class="dashbox"><h3>My property listings</h3><div id="myListings">Loading…</div></div><div class="dashbox"><h3>Inquiries about my properties</h3><div id="myInquiries">Loading…</div></div><div class="dashbox"><h3>My sent inquiries</h3><div id="sentInquiries">Loading…</div></div><div class="dashbox"><h3>My reports</h3><div id="myReports">Loading…</div></div></div></div></div>
 
 <script>
-let supabase, currentUser=null, listings=[], activeListing=null, authMode='login', remoteFavoriteIds=new Set(), remoteFavoritesLoaded=false;
+let supabase, currentUser=null, currentProfile=null, listings=[], activeListing=null, authMode='login', remoteFavoriteIds=new Set(), remoteFavoritesLoaded=false;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH');
@@ -142,7 +142,24 @@ async function init(){
  try{supabase=await window.supabaseReady;const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;await updateAccountUI();await loadListings();await syncFavorites();calculateMoveIn();renderListings();supabase.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;await updateAccountUI();await syncFavorites();renderListings();});}
  catch(e){console.error(e);$('resultCount').textContent='Could not connect to the listings service.';$('listingGrid').innerHTML='<div class="empty">The listings service is temporarily unavailable. Please refresh in a moment.</div>';}
 }
-async function updateAccountUI(){const b=$('accountBtn');if(b)b.textContent=currentUser?'My account':'Log in / Sign up';const saved=$('savedOnlyBtn');if(saved)saved.textContent=showSavedOnly?'♥ Showing saved':(currentUser?'♡ Saved properties':'♡ Saved on this device');}
+async function updateAccountUI(){
+ const b=$('accountBtn'),adminButton=$('adminDashboardBtn'),greeting=$('dashGreeting'),emailLine=$('dashEmail');
+ currentProfile=null;
+ if(currentUser){
+  try{const {data,error}=await supabase.from('profiles').select('full_name,role').eq('id',currentUser.id).maybeSingle();if(!error)currentProfile=data||null}catch(e){console.warn('Could not load account profile:',e)}
+  const name=currentProfile?.full_name||currentUser.user_metadata?.full_name||currentUser.email?.split('@')[0]||'there';
+  if(b)b.textContent='My account';
+  if(greeting)greeting.textContent='Hello, '+name+'!';
+  if(emailLine)emailLine.textContent=currentUser.email||'';
+  if(adminButton)adminButton.classList.toggle('hidden',currentProfile?.role!=='admin');
+ }else{
+  if(b)b.textContent='Log in / Sign up';
+  if(greeting)greeting.textContent='My Rentahanap';
+  if(emailLine)emailLine.textContent='';
+  if(adminButton)adminButton.classList.add('hidden');
+ }
+ const saved=$('savedOnlyBtn');if(saved)saved.textContent=showSavedOnly?'♥ Showing saved':(currentUser?'♡ Saved properties':'♡ Saved on this device');
+}
 async function syncFavorites(){
  if(!currentUser){remoteFavoriteIds=new Set();remoteFavoritesLoaded=false;return}
  try{
