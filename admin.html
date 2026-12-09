@@ -14,6 +14,20 @@ button{border-radius:11px;padding:11px 16px;box-shadow:0 5px 13px #105f4515;tran
 @media(max-width:700px){.wrap{padding:18px 14px}.nav{align-items:center}.nav a{font-size:12px}#loginPanel{margin:35px auto;padding:20px}.panel{padding:17px}}
 
 .import-panel{margin:22px 0;background:linear-gradient(135deg,#fff,#f4faf5)}.import-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.eyebrow{font-size:9px;font-weight:850;letter-spacing:1.2px;color:#287653}.import-head h2{margin:6px 0}.import-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#e6f3ea;color:#176342;font-size:22px}.import-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}.import-fields>div{min-width:0}.import-fields .wide{grid-column:1/-1}.import-fields input{width:100%;margin-top:6px}.import-help{font-size:11px;line-height:1.7;color:#6b7b71;background:#f3f8f4;border-radius:11px;padding:12px;margin:15px 0}.import-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.import-history{border-top:1px solid #e5eee7;margin-top:18px;padding-top:14px}.batch-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee;font-size:12px}.batch-row b{display:block}.batch-row small{color:#758279}.batch-status{font-size:10px;font-weight:800;color:#236545;text-transform:uppercase}.batch-status.failed{color:#a13d36}@media(max-width:650px){.import-fields{grid-template-columns:1fr}.import-fields .wide{grid-column:auto}.import-head{align-items:center}.batch-row{align-items:flex-start}}
+
+.import-review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px;margin-top:14px}
+.lead-card{border:1px solid #e5eee7;border-radius:14px;padding:15px;background:#fff;min-width:0}
+.lead-card h3{font-size:15px;margin:0 0 7px;line-height:1.4}
+.lead-card .lead-meta{font-size:12px;color:#6b7b71;line-height:1.65}
+.lead-card .lead-price{font-size:19px;font-weight:850;color:#145c43;margin:8px 0}
+.lead-card .lead-photo{border:1px dashed #cbd9cf;border-radius:10px;padding:13px;margin:10px 0;color:#64746a;font-size:11px;background:#f8fbf8}
+.lead-card a{color:#145c43;font-weight:750}
+.lead-card .lead-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lead-card .lead-actions button{font-size:11px;padding:9px 11px}
+.lead-card .lead-details{font-size:12px;line-height:1.6;color:#35483d;margin-top:8px;white-space:normal;overflow-wrap:anywhere}
+.review-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.review-toolbar select{padding:10px;border:1px solid #dfe9e2;border-radius:10px;background:#fff}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/assets/css/premium.css">
 <script type="module">
@@ -41,6 +55,11 @@ window.supabaseReady=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@
 <div class="import-actions"><button id="saveFeedButton" onclick="saveRentalSource()">Save source</button><button class="alt" onclick="loadRentalSources()">Refresh sources</button><span id="feedStatus" class="muted" aria-live="polite"></span></div>
 <div id="rentalSourcesList" class="import-history">Loading sources…</div>
 <div id="rentalSourceRuns" class="import-history">Loading collection history…</div></section>
+
+<section class="panel import-panel"><div class="import-head"><div><span class="eyebrow">ADMIN REVIEW QUEUE</span><h2>Imported rental leads</h2><p class="muted">Inspect collected records, check their source and permission status, then mark suitable leads for owner or agent outreach. This does not publish them.</p></div><span class="import-icon">⌕</span></div>
+<div class="review-toolbar"><label for="importReviewFilter">Show status</label><select id="importReviewFilter" onchange="loadImportedRows()"><option value="open">Needs review / pending / possible duplicates</option><option value="all">All recent imported rows</option><option value="needs_review">Needs review</option><option value="pending">Pending</option><option value="duplicate">Possible duplicates</option><option value="accepted">Ready for permission follow-up</option><option value="rejected">Rejected</option></select><button class="alt" onclick="loadImportedRows()">Refresh leads</button><span id="importReviewStatus" class="muted" aria-live="polite"></span></div>
+<div id="importedLeadQueue" class="import-review-grid"><p class="muted">Loading imported leads…</p></div></section>
+
 <div class="grid"><section class="panel"><h2>Pending rental listings</h2><div id="pending">Loading…</div></section><section class="panel"><h2>Community reports</h2><div id="reports">Loading…</div></section></div></section>
 </main>
 <script>
@@ -48,7 +67,7 @@ let db=null,user=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(id,t){$(id).textContent=t;$(id).classList.remove('hidden')}
-async function checkRole(){const {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();if(error||data?.role!=='admin'){user=null;await db.auth.signOut();message('loginMsg','This account does not have administrator access.');return false}$('loginPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('adminIdentity').textContent='Signed in as '+(data.full_name||user.email);await refresh();await loadImportHistory();await loadRentalSources();return true}
+async function checkRole(){const {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();if(error||data?.role!=='admin'){user=null;await db.auth.signOut();message('loginMsg','This account does not have administrator access.');return false}$('loginPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('adminIdentity').textContent='Signed in as '+(data.full_name||user.email);await refresh();await loadImportHistory();await loadImportedRows();await loadRentalSources();return true}
 async function login(){try{db=await window.supabaseReady;const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await checkRole()}catch(e){message('loginMsg',e.message||'Unable to sign in.')}}
 async function logout(){if(db)await db.auth.signOut();user=null;$('adminPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden')}
 async function refresh(){await Promise.all([loadPending(),loadReports()])}
@@ -114,8 +133,52 @@ async function runRentalSource(id){
  if(error){$('feedStatus').textContent='Collection failed: '+error.message;return}
  const result=data?.results?.[0];
  $('feedStatus').textContent=result?.error?'Feed failed: '+result.error:'Collection finished. '+(result?.staged||0)+' listing(s) staged for review.';
- await Promise.all([loadRentalSources(),loadImportHistory()]);
+ await Promise.all([loadRentalSources(),loadImportHistory(),loadImportedRows()]);
 }
+
+async function loadImportedRows(){
+ const host=$('importedLeadQueue');if(!host||!db)return;
+ host.innerHTML='<p class="muted">Loading imported leads…</p>';
+ const filter=$('importReviewFilter')?.value||'open';
+ let q=db.from('property_import_rows').select('id,batch_id,external_listing_id,row_number,row_data,normalized_title,normalized_address,monthly_rent,status,review_notes,created_at').order('created_at',{ascending:false}).limit(100);
+ if(filter==='open')q=q.in('status',['pending','needs_review','duplicate']);
+ else if(filter!=='all')q=q.eq('status',filter);
+ const {data:rows,error}=await q;
+ if(error){host.textContent='Could not load imported leads: '+error.message;return}
+ if(!rows?.length){host.innerHTML='<p class="muted">No imported leads in this filter.</p>';return}
+ const batchIds=[...new Set(rows.map(r=>r.batch_id).filter(Boolean))];
+ const {data:batches,error:batchError}=await db.from('property_import_batches').select('id,source_name,source_url,permission_reference').in('id',batchIds);
+ if(batchError){host.textContent='Could not load import permissions: '+batchError.message;return}
+ const batchMap=new Map((batches||[]).map(b=>[b.id,b]));
+ host.innerHTML=rows.map(r=>{
+  const d=r.row_data&&typeof r.row_data==='object'?r.row_data:{},b=batchMap.get(r.batch_id)||{};
+  const location=[d.barangay,d.city||d.municipality,d.province].filter(Boolean).join(', ')||r.normalized_address||'Location not supplied';
+  const title=r.normalized_title||d.title||'Untitled rental lead';
+  const rent=Number(r.monthly_rent||d.monthly_rent||d.rent||0);
+  const type=d.property_type||d.type||'Property type not supplied';
+  const beds=d.bedrooms??'Not stated',baths=d.bathrooms??'Not stated';
+  const area=d.floor_area_sqm?esc(d.floor_area_sqm)+' sqm':'Not stated';
+  const furnishing=d.furnishing||'Not stated';
+  const amenities=Array.isArray(d.amenities)?d.amenities.join(', '):(d.amenities||d.features||'Not stated');
+  const summary=d.description_summary||d.description||d.summary||'No description supplied by the source feed.';
+  const sourceUrl=d.source_url||d.url||b.source_url||'';
+  const safeUrl=/^https:\/\//i.test(sourceUrl)?sourceUrl:'';
+  const imageFound=!!(d.image_url||d.photo_url||d.image||d.photos||d.images||d.image_visible_on_source);
+  const imageGranted=String(d.image_permission_status||'').toLowerCase()==='granted';
+  const imageBox=imageFound?(imageGranted?'<div class="lead-photo">Image permission marked as granted by source. Verify the license and image URL before reuse.</div>':'<div class="lead-photo">▧ Photo appears to exist at the original source. Reuse permission has not been confirmed; no image is copied into Rentahanap.</div>'):'<div class="lead-photo">No image information supplied. Request original property photos from the owner or authorized agent.</div>';
+  const permission=b.permission_reference||'No permission reference found';
+  const statusLabel=r.status==='accepted'?'Ready for permission follow-up':r.status==='duplicate'?'Possible duplicate':r.status==='needs_review'?'Needs review':r.status;
+  return '<article class="lead-card"><div class="batch-status">'+esc(statusLabel)+'</div><h3>'+esc(title)+'</h3><div class="lead-price">'+(rent>0?'₱'+rent.toLocaleString('en-PH')+'/month':'Rent not supplied')+'</div><div class="lead-meta">'+esc(type)+' · '+esc(location)+'</div>'+imageBox+'<div class="lead-details"><b>Bedrooms:</b> '+esc(beds)+' · <b>Bathrooms:</b> '+esc(baths)+'<br><b>Floor area:</b> '+area+'<br><b>Furnishing:</b> '+esc(furnishing)+'<br><b>Amenities/features:</b> '+esc(amenities)+'<br><b>Source:</b> '+esc(b.source_name||'Unknown')+'<br><b>Permission reference:</b> '+esc(permission)+'<br><b>External ID:</b> '+esc(r.external_listing_id||'Not supplied')+'<br><b>Review note:</b> '+esc(r.review_notes||'None')+'</div><p class="lead-details">'+esc(summary)+'</p>'+(safeUrl?'<p><a href="'+esc(safeUrl)+'" target="_blank" rel="noopener noreferrer">Open original source ↗</a></p>':'<p class="lead-meta">No safe HTTPS source link supplied.</p>')+'<div class="lead-actions">'+(r.status!=='accepted'?'<button onclick="updateImportedLead(\''+r.id+'\',\'accepted\')">Ready for permission follow-up</button>':'')+(r.status!=='rejected'?'<button class="bad" onclick="updateImportedLead(\''+r.id+'\',\'rejected\')">Reject lead</button>':'')+'</div></article>';
+ }).join('');
+ $('importReviewStatus').textContent=rows.length+' record(s) shown. No record is published from this screen.';
+}
+async function updateImportedLead(id,status){
+ const note=status==='accepted'?'Reviewed by Rentahanap admin: retained for owner/agent permission follow-up. This is not authorization to republish and does not publish the property.':'Rejected during internal lead review; not published.';
+ const {error}=await db.from('property_import_rows').update({status,review_notes:note}).eq('id',id);
+ if(error){alert('Could not update lead: '+error.message);return}
+ await loadImportedRows();await loadImportHistory();
+}
+
 async function stageCSVImport(){
  const button=$('importButton');button.disabled=true;$('importStatus').textContent='Validating CSV…';
  try{
@@ -149,7 +212,7 @@ async function stageCSVImport(){
   const {error:updateError}=await db.from('property_import_batches').update({status:'completed',accepted_rows:ready,rejected_rows:duplicates+needsReview,completed_at:new Date().toISOString()}).eq('id',batch.id);
   if(updateError)throw updateError;
   $('importStatus').textContent='Staged '+staged+' rows: '+ready+' ready for review, '+duplicates+' possible duplicates, '+needsReview+' needing attention. Nothing was published.';
-  await loadImportHistory();
+  await loadImportHistory();await loadImportedRows();
  }catch(e){$('importStatus').textContent=e.message||'CSV import failed.'}
  finally{button.disabled=false}
 }
