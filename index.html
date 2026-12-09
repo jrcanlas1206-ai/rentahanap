@@ -60,6 +60,28 @@ window.supabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-j
   return window.supabaseClient;
 }).catch(error => { console.error(error); throw error; });
 </script>
+
+<style id="rentahanap-chat-styles">
+#rentahanapChatLauncher{position:fixed;right:22px;bottom:22px;z-index:80;border:0;border-radius:999px;background:#105f45;color:#fff;padding:14px 18px;font-weight:800;box-shadow:0 10px 30px #0b382b45;display:flex;align-items:center;gap:9px}
+#rentahanapChatLauncher:hover{background:#197a58}
+#rentahanapChatPanel{display:none;position:fixed;right:22px;bottom:84px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 112px));z-index:81;background:#fff;border:1px solid #dce9df;border-radius:20px;box-shadow:0 24px 75px #071e1450;overflow:hidden;flex-direction:column}
+#rentahanapChatPanel.open{display:flex}
+.rhc-head{background:linear-gradient(120deg,#103f30,#176a4b);color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rhc-head strong{display:block;font-size:15px}.rhc-head small{display:block;color:#d4e9dc;font-size:11px;margin-top:3px}
+.rhc-close{border:0;background:#ffffff20;color:white;border-radius:50%;width:32px;height:32px;font-size:19px}
+#rentahanapChatMessages{flex:1;overflow:auto;padding:15px;background:#f7faf8;display:flex;flex-direction:column;gap:10px}
+.rhc-bubble{max-width:88%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.rhc-bubble.assistant{align-self:flex-start;background:white;border:1px solid #e3ece5;color:#263b2f;border-bottom-left-radius:5px}
+.rhc-bubble.user{align-self:flex-end;background:#e7f4eb;color:#164d36;border-bottom-right-radius:5px}
+.rhc-compose{padding:12px;border-top:1px solid #e6eee8;background:white}
+.rhc-compose form{display:flex;gap:8px;align-items:flex-end}
+#rentahanapChatInput{flex:1;min-width:0;max-height:110px;resize:vertical;border:1px solid #dce8df;border-radius:12px;padding:11px;font:inherit;font-size:13px}
+#rentahanapChatInput:focus{outline:0;border-color:#71ad89;box-shadow:0 0 0 3px #e5f3e9}
+#rentahanapChatSend{border:0;border-radius:11px;background:#105f45;color:white;padding:11px 14px;font-weight:800}
+#rentahanapChatSend:disabled{opacity:.55;cursor:wait}
+.rhc-note{text-align:center;color:#7a887f;font-size:10px;margin-top:8px}
+@media(max-width:560px){#rentahanapChatLauncher{right:14px;bottom:14px;padding:13px 15px}#rentahanapChatPanel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(600px,calc(100dvh - 88px))}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#" style="text-decoration:none"><span class="logo">⌂</span>Rentahanap</a><nav class="navlinks"><a href="#rentals">Find a rental</a><a href="/map.html">Map view</a><a href="#browseLocations">Locations</a><a href="#how">How it works</a><a href="#rentalBudget">Move-in calculator</a><a href="#faq">FAQs</a></nav><div class="navright"><button class="btn line small" id="accountBtn" onclick="openAccount()">Log in / Sign up</button><button class="btn small" onclick="startPosting()">＋ List property</button></div></div></header>
@@ -321,5 +343,44 @@ function renderListings(){renderListingsOriginal();if(rentalView==='map')renderR
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('listingDetailModal')?.classList.contains('show'))closeListingDetail();else document.querySelectorAll('.modalback.show').forEach(m=>m.classList.remove('show'))}});
 document.querySelectorAll('.modalback').forEach(back=>back.addEventListener('click',e=>{if(e.target===back){if(back.id==='listingDetailModal')closeListingDetail();else back.classList.remove('show')}}));
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+</script>
+
+<button id="rentahanapChatLauncher" type="button" onclick="toggleRentahanapChat()" aria-controls="rentahanapChatPanel" aria-expanded="false">✦ Ask Rentahanap</button>
+<section id="rentahanapChatPanel" aria-label="Rentahanap AI assistant">
+ <div class="rhc-head"><div><strong>Rentahanap AI Assistant</strong><small>Rental search help · Philippines</small></div><button class="rhc-close" type="button" onclick="toggleRentahanapChat(false)" aria-label="Close chat">×</button></div>
+ <div id="rentahanapChatMessages" role="log" aria-live="polite"></div>
+ <div class="rhc-compose"><form onsubmit="sendRentahanapChat(event)"><textarea id="rentahanapChatInput" rows="1" maxlength="1200" placeholder="Ask about rentals, budget or location…" aria-label="Your message"></textarea><button id="rentahanapChatSend" type="submit">Send</button></form><div class="rhc-note">Uses approved Rentahanap listings. Commute routes open in Google Maps.</div></div>
+</section>
+<script>
+let rentahanapChatHistory=[];
+function addRentahanapChatBubble(role,text){
+ const box=document.createElement('div');box.className='rhc-bubble '+role;box.textContent=text;
+ document.getElementById('rentahanapChatMessages').appendChild(box);
+ const area=document.getElementById('rentahanapChatMessages');area.scrollTop=area.scrollHeight;
+}
+function toggleRentahanapChat(force){
+ const panel=document.getElementById('rentahanapChatPanel'),button=document.getElementById('rentahanapChatLauncher');
+ const open=typeof force==='boolean'?force:!panel.classList.contains('open');
+ panel.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));
+ if(open&&!rentahanapChatHistory.length){
+  const welcome='Hi! I can help you search approved rental listings, compare monthly rent and move-in costs, and use the map to check routes to work or school. What area and budget are you considering?';
+  rentahanapChatHistory.push({role:'assistant',content:welcome});addRentahanapChatBubble('assistant',welcome);
+  document.getElementById('rentahanapChatInput').focus();
+ }
+}
+async function sendRentahanapChat(event){
+ event.preventDefault();const input=document.getElementById('rentahanapChatInput'),send=document.getElementById('rentahanapChatSend');
+ const message=input.value.trim();if(!message||send.disabled)return;
+ input.value='';rentahanapChatHistory.push({role:'user',content:message});addRentahanapChatBubble('user',message);
+ send.disabled=true;send.textContent='…';
+ try{
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:rentahanapChatHistory.slice(-10)})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||'The assistant is temporarily unavailable. Please try again later.');
+  const answer=String(payload.reply||'I could not generate a reply. Please try again.');
+  rentahanapChatHistory.push({role:'assistant',content:answer});addRentahanapChatBubble('assistant',answer);
+ }catch(error){addRentahanapChatBubble('assistant',error.message||'Sorry, something went wrong.');}
+ finally{send.disabled=false;send.textContent='Send';input.focus();}
+}
 </script>
 </body></html>
