@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rentahanap · AI Office</title>
+<title>Rentahanap · Pixel AI Office</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{color-scheme:dark;--bg:#101b17;--panel:#192820;--line:#31483b;--mint:#a7e2bb;--text:#edf7ef;--muted:#9bb2a2}
@@ -11,27 +11,27 @@
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;background:#14231b;border-bottom:1px solid var(--line);z-index:2}
 .brand{font-weight:850;letter-spacing:-.4px}.brand span{color:var(--mint)}.sub{font-size:11px;color:var(--muted);margin-top:3px}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,a.btn{border:1px solid #456451;background:#20372a;color:#eaf8ed;border-radius:9px;padding:9px 12px;font-weight:700;text-decoration:none;cursor:pointer}button:hover,a.btn:hover{background:#2b4936}
-main{position:relative;min-height:0}#scene{position:absolute;inset:0;background:linear-gradient(#172820,#263a2e)}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-.hud{position:absolute;top:16px;left:16px;width:min(260px,calc(100vw - 32px));background:#14231beF;border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 10px 30px #0005;pointer-events:none}.hud h2{font-size:13px;margin:0 0 10px;color:var(--mint);letter-spacing:.8px;text-transform:uppercase}.stat{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #2a3d32;font-size:12px}.stat span:last-child{color:#c4e8ce;font-weight:750}
-.hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#14231beF;border:1px solid var(--line);border-radius:30px;padding:9px 14px;color:#c5d9ca;font-size:11px;white-space:nowrap;pointer-events:none}
+main{position:relative;min-height:0;background:#20362b}#world{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;cursor:grab;touch-action:none}#world.dragging{cursor:grabbing}
+.hud{position:absolute;top:16px;left:16px;width:min(250px,calc(100vw - 32px));background:#14231bef;border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 10px 30px #0005;pointer-events:none}.hud h2{font-size:13px;margin:0 0 10px;color:var(--mint);letter-spacing:.8px;text-transform:uppercase}.stat{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #2a3d32;font-size:12px}.stat span:last-child{color:#c4e8ce;font-weight:750}
+.hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#14231bef;border:1px solid var(--line);border-radius:30px;padding:9px 14px;color:#c5d9ca;font-size:11px;white-space:nowrap;pointer-events:none}
 .card{position:absolute;right:16px;top:16px;width:min(290px,calc(100vw - 32px));background:#14231bf2;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 10px 30px #0005;display:none}.card.show{display:block}.card h2{margin:0 0 5px;font-size:18px}.role{color:var(--mint);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}.card p{color:#b5c9ba;line-height:1.6;font-size:12px}.status{display:inline-flex;align-items:center;gap:6px;border-radius:20px;background:#244b35;color:#baf0c9;padding:5px 9px;font-size:10px;font-weight:800}.dot{width:7px;height:7px;background:#68d58c;border-radius:50%}
+.zoom{position:absolute;right:16px;bottom:16px;display:flex;gap:6px}.zoom button{width:38px;height:38px;padding:0;font-size:18px}
 #gate{position:absolute;inset:0;display:grid;place-items:center;background:#101b17;z-index:5;padding:20px}.gatebox{width:min(400px,100%);padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.gatebox h1{margin:0 0 8px;font-size:22px}.gatebox p{color:var(--muted);line-height:1.6;font-size:13px}.gatebox input{width:100%;padding:12px;margin:6px 0 12px;border-radius:9px;border:1px solid var(--line);background:#0e1913;color:white}.gatebox button{width:100%;background:#236341;border:0}.error{color:#ffb6a9;font-size:12px;min-height:18px}
-@media(max-width:700px){header{padding:10px 12px}.sub{display:none}.hud{top:auto;bottom:55px;left:10px;width:185px;padding:10px}.hud h2{font-size:10px}.stat{font-size:10px;padding:5px 0}.card{top:10px;right:10px;width:210px}.hint{bottom:10px;font-size:9px}}
+@media(max-width:700px){header{padding:10px 12px}.sub{display:none}.hud{top:10px;left:10px;width:175px;padding:9px}.hud h2{font-size:10px}.stat{font-size:10px;padding:5px 0}.card{top:10px;right:10px;width:205px}.hint{bottom:10px;font-size:9px;max-width:calc(100% - 20px);overflow:hidden}.zoom{right:10px;bottom:48px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="app">
-<header><div><div class="brand">⌂ Rentahanap <span>AI OFFICE</span></div><div class="sub">Voxel workspace · experimental preview</div></div><div class="actions"><a class="btn" href="/admin.html">← Admin dashboard</a><button id="resetView">Reset camera</button></div></header>
-<main><div id="scene"></div>
-<section class="hud"><h2>Office operations</h2><div class="stat"><span>AI assistants</span><span>4</span></div><div class="stat"><span>Office simulation</span><span>Running</span></div><div class="stat"><span>Live task connection</span><span>Not connected</span></div><div class="stat"><span>Review queue</span><span>See admin</span></div></section>
+<header><div><div class="brand">⌂ Rentahanap <span>PIXEL AI OFFICE</span></div><div class="sub">2D pixel-art workspace · 8 assistant team</div></div><div class="actions"><a class="btn" href="/admin.html">← Admin dashboard</a><button id="resetView">Reset view</button></div></header>
+<main>
+<canvas id="world" aria-label="Interactive pixel-art Rentahanap office"></canvas>
+<section class="hud"><h2>Office operations</h2><div class="stat"><span>AI assistants</span><span>8</span></div><div class="stat"><span>Office simulation</span><span>Active</span></div><div class="stat"><span>Live task connection</span><span>Not connected</span></div><div class="stat"><span>Work status</span><span>Prototype</span></div></section>
 <section class="card" id="agentCard"><div class="role" id="agentRole"></div><h2 id="agentName"></h2><div class="status"><i class="dot"></i><span id="agentStatus">At workstation</span></div><p id="agentDescription"></p><button id="closeCard">Close profile</button></section>
-<div class="hint">Drag to rotate · Scroll to zoom · Right-drag to pan · Click an assistant</div>
-<div id="gate"><div class="gatebox"><h1>Rentahanap AI Office</h1><p>Sign in with your Rentahanap administrator account to enter the private office.</p><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="login">Sign in</button><div class="error" id="error"></div></div></div>
+<div class="hint">Click an assistant to view their role · Drag to move around · Use + / − to zoom</div>
+<div class="zoom"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div>
+<div id="gate"><div class="gatebox"><h1>Rentahanap Pixel AI Office</h1><p>Sign in with your Rentahanap administrator account to enter the private office.</p><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="login">Sign in</button><div class="error" id="error"></div></div></div>
 </main></div>
 <script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase=createClient('https://negpzbenqxcosmsmhfzx.supabase.co','sb_publishable__5AGM2PrnxXHKj-rUxoKqw_gQ8zQ7dm');
 const gate=document.querySelector('#gate'),error=document.querySelector('#error');
@@ -45,68 +45,97 @@ async function authorize(){
 document.querySelector('#login').addEventListener('click',async()=>{
  error.textContent='Checking account…';
  const {error:e}=await supabase.auth.signInWithPassword({email:document.querySelector('#email').value.trim(),password:document.querySelector('#password').value});
- if(e){error.textContent=e.message;return}await authorize();
+ if(e){error.textContent=e.message;return}await authorize();startOffice();
 });
-if(await authorize()) startOffice();
-supabase.auth.onAuthStateChange(async(_event,session)=>{if(!session){gate.style.display='grid'}else if(gate.style.display!=='none'){if(await authorize())startOffice()}});
 let started=false;
-function startOffice(){if(started)return;started=true;buildScene()}
-function buildScene(){
- const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color('#9ab5a2');scene.fog=new THREE.Fog('#9ab5a2',24,48);
- const camera=new THREE.PerspectiveCamera(38,host.clientWidth/host.clientHeight,.1,100);camera.position.set(12,13,15);
- const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
- const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.07;controls.minDistance=8;controls.maxDistance=29;controls.maxPolarAngle=Math.PI/2.05;
- scene.add(new THREE.HemisphereLight(0xe4ffe9,0x536b56,2.1));const sun=new THREE.DirectionalLight(0xfff0d2,3.2);sun.position.set(-7,15,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true});
- const materials={floor:mat('#c9b78e'),wall:mat('#e7e1c9'),green:mat('#397653'),dark:mat('#314b3a'),wood:mat('#a56d43'),wood2:mat('#c48c55'),screen:mat('#5da9a0'),black:mat('#27362f'),skin:mat('#e0aa7c'),blue:mat('#5485a8'),pink:mat('#c47b82'),yellow:mat('#e3c16c'),leaf:mat('#438457'),white:mat('#f4edda')};
- function box(parent,x,y,z,w,h,d,material,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
- box(scene,0,-.25,0,16,.5,12,materials.floor);
- // Low perimeter walls create a dollhouse cutaway.
- box(scene,0,1.35,-6,16,3,.25,materials.wall);box(scene,-8,1.35,0,.25,3,12,materials.wall);box(scene,8,1.35,0,.25,3,12,materials.wall);
- // Floor tiles
- for(let x=-7.5;x<8;x+=1)for(let z=-5.5;z<6;z+=1){const tile=box(scene,x,.012,z,.96,.025,.96,((Math.round(x+z)%2)===0?mat('#d5c49a'):mat('#cbb88d')),false);tile.receiveShadow=true}
- // Office divider plan
- box(scene,0,.65,0,.12,1.3,11,materials.green);box(scene,-4,.65,0,7.8,.12,.12,materials.green);box(scene,4,.65,0,7.8,.12,.12,materials.green);
- function desk(x,z,labelColor){
-  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
-  box(g,0,.85,0,2.15,.18,1.05,materials.wood2);for(const dx of [-.88,.88])for(const dz of [-.37,.37])box(g,dx,.4,dz,.12,.8,.12,materials.wood);
-  box(g,0,1.42,-.25,.72,.5,.09,materials.black);box(g,0,1.43,-.19,.58,.34,.025,materials.screen,false);
-  box(g,0,1.02,.28,.42,.05,.28,materials.black);box(g,.62,1.0,.22,.2,.28,.2,materials.white);
-  // desk badge
-  box(g,-.73,1.01,.1,.32,.12,.08,labelColor,false);
-  return g;
- }
- const agents=[
-  {id:'lister',name:'Lister',role:'Listing assistant',desc:'Welcomes property owners, gathers listing details and helps prepare property submissions.',color:materials.blue,x:-5,z:-3,status:'Demo animation'},
-  {id:'checker',name:'Checker',role:'Verification assistant',desc:'Reviews listing completeness and highlights suspicious prices, duplicate details and missing photos.',color:materials.yellow,x:5,z:-3,status:'Demo animation'},
-  {id:'finder',name:'Finder',role:'Renter search assistant',desc:'Helps renters narrow down properties by location, budget and requirements.',color:materials.pink,x:-5,z:3,status:'Planned'},
-  {id:'scout',name:'Scout',role:'Listing discovery assistant',desc:'Supports discovery of authorized listing sources and partner opportunities.',color:materials.green,x:5,z:3,status:'Planned'}
+function startOffice(){if(started)return;started=true;buildOffice()}
+if(await authorize())startOffice();
+supabase.auth.onAuthStateChange((_event,session)=>{if(!session)gate.style.display='grid';else{gate.style.display='none';startOffice()}});
+function buildOffice(){
+ const canvas=document.querySelector('#world'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+ const TILE=32,world={w:36*TILE,h:24*TILE},agents=[
+ {id:'lister',name:'Lister',role:'Owner listing assistant',desc:'Welcomes property owners, collects property details, and guides them through preparing a rental listing.',color:'#4f91bd',desk:[5,5],status:'Ready · demo animation'},
+ {id:'checker',name:'Checker',role:'Listing verification assistant',desc:'Checks listing completeness and flags possible duplicate details, suspicious prices, missing information, and photo issues.',color:'#d6ad4d',desk:[13,5],status:'Reviewing · demo animation'},
+ {id:'finder',name:'Finder',role:'Renter matching assistant',desc:'Helps renters discover homes by budget, location, property type, and preferred amenities.',color:'#cf8292',desk:[21,5],status:'Matching · demo animation'},
+ {id:'scout',name:'Scout',role:'Listing discovery assistant',desc:'Researches potential listing sources and supports outreach to authorized property partners.',color:'#62a878',desk:[29,5],status:'Researching · demo animation'},
+ {id:'reply',name:'Reply',role:'Customer support assistant',desc:'Prepares helpful answers to common renter and property-owner questions for the support team.',color:'#9b82c9',desk:[5,16],status:'On support · demo animation'},
+ {id:'match',name:'Match',role:'Property recommendation assistant',desc:'Organizes renter requirements and suggests relevant properties when matching data is connected.',color:'#d58b50',desk:[13,16],status:'Organizing · demo animation'},
+ {id:'report',name:'Report',role:'Reports and insights assistant',desc:'Summarizes listing activity, review queues, and platform trends for the administrator.',color:'#5caaa7',desk:[21,16],status:'Preparing insights · demo animation'},
+ {id:'guard',name:'Guard',role:'Safety and policy assistant',desc:'Helps identify suspicious listing patterns and routes concerns to an administrator for human review.',color:'#a0a85d',desk:[29,16],status:'Monitoring · demo animation'}
  ];
- const pickables=[];
- for(const a of agents){
-  desk(a.x,a.z,a.color);
-  const avatar=new THREE.Group();avatar.position.set(a.x,0,a.z+1.15);scene.add(avatar);
-  const body=box(avatar,0,.72,0,.48,.62,.34,a.color);const head=box(avatar,0,1.25,0,.42,.42,.4,materials.skin);box(avatar,-.1,1.3,.205,.055,.055,.025,materials.black,false);box(avatar,.1,1.3,.205,.055,.055,.025,materials.black,false);
-  box(avatar,-.31,.75,0,.14,.5,.16,materials.skin);box(avatar,.31,.75,0,.14,.5,.16,materials.skin);
-  const hair=box(avatar,0,1.49,-.015,.44,.13,.42,materials.dark);hair.position.y=1.49;
-  avatar.userData.agent=a;pickables.push(body,head,hair);a.avatar=avatar;
-  // Tiny status beacon
-  const beacon=new THREE.Mesh(new THREE.BoxGeometry(.15,.15,.15),mat(a.status==='Planned'?'#8a9b8e':'#7fe29a'));beacon.position.set(a.x,2.05,a.z+1.15);scene.add(beacon);
+ let scale=1,offsetX=0,offsetY=0,drag=null,selected=null,last=0,elapsed=0;
+ const colors={floor:'#c9b88f',floor2:'#d5c49b',wall:'#f0dfbd',wallDark:'#aa916b',wood:'#9b633d',woodLight:'#c28b55',green:'#39724e',green2:'#5c9b68',screen:'#76c5ba',screenDark:'#294b50',skin:'#e4ad82',pants:'#394d68',chair:'#506e59',white:'#f4edda',shadow:'#27362b'};
+ const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ function fit(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(canvas.clientWidth*dpr);canvas.height=Math.floor(canvas.clientHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;draw()}
+ function tile(x,y,c){rect(x*TILE,y*TILE,TILE,TILE,c);rect(x*TILE,y*TILE,TILE,2,'#ffffff12')}
+ function drawDesk(a,i,t){
+  const [gx,gy]=a.desk,x=gx*TILE,y=gy*TILE;
+  // chair and desk
+  rect(x+20,y+67,58,38,'#263b31');rect(x+25,y+72,48,28,colors.chair);
+  rect(x+2,y+8,92,55,colors.wood);rect(x+2,y+8,92,7,colors.woodLight);rect(x+7,y+63,8,22,'#754a31');rect(x+82,y+63,8,22,'#754a31');
+  // monitor
+  rect(x+30,y+15,37,27,'#273b3b');rect(x+34,y+19,29,19,colors.screen);rect(x+36,y+22,17,3,'#c9f0dc');rect(x+36,y+28,22,2,'#4c8980');rect(x+46,y+42,6,6,'#60472f');rect(x+40,y+48,18,3,'#60472f');
+  // keyboard, mug, desk label
+  rect(x+30,y+51,31,5,'#e6d7b7');rect(x+72,y+47,9,11,'#f3e8ce');rect(x+75,y+44,4,3,'#f3e8ce');
+  rect(x+7,y+48,16,8,a.color);rect(x+9,y+50,12,2,'#ffffff88');
+  // avatar sitting at the chair, tiny idle typing motion
+  drawAvatar(x+49,y+87,a,i,t,true);
  }
- // Reception, review counter, plants, windows and wall accents
- box(scene,0,.55,5.15,3.1,1.05,.8,materials.green);box(scene,0,1.15,5.15,2.7,.15,.72,materials.wood2);
- box(scene,0,1.75,-5.82,3.4,1.25,.08,materials.blue);box(scene,-5.5,1.45,-5.82,2.4,.9,.08,materials.blue);box(scene,5.5,1.45,-5.82,2.4,.9,.08,materials.blue);
- function plant(x,z){box(scene,x,.4,z,.45,.8,.45,materials.wood);for(let i=0;i<5;i++){const leaf=box(scene,x+(i%2?-.2:.2),.95+(i%3)*.15,z+(i%2?.15:-.15),.22,.55,.22,materials.leaf);leaf.rotation.z=(i-2)*.22}}
- plant(-7,-4.8);plant(7,-4.8);plant(-7,4.8);plant(7,4.8);
- const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null;
- function showAgent(a){selected=a;document.querySelector('#agentRole').textContent=a.role;document.querySelector('#agentName').textContent=a.name;document.querySelector('#agentDescription').textContent=a.desc;document.querySelector('#agentStatus').textContent=a.status;document.querySelector('#agentCard').classList.add('show')}
- renderer.domElement.addEventListener('pointerdown',e=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(pickables,false)[0];if(hit){const a=hit.object.parent.userData.agent||hit.object.parent.parent?.userData.agent;if(a)showAgent(a)}});
+ function drawAvatar(cx,cy,a,i,t,sitting=false){
+  const bob=Math.floor(Math.sin(t*4+i)*1.5),walk=Math.floor(Math.sin(t*7+i)*2);
+  // shadow
+  rect(cx-12,cy+12,25,5,'#27362a55');
+  // legs
+  rect(cx-8,cy+4,7,12+(sitting?0:walk),colors.pants);rect(cx+2,cy+4,7,12-(sitting?0:walk),colors.pants);
+  // body and arms
+  rect(cx-11,cy-13+bob,22,20,a.color);rect(cx-15,cy-10+bob,5,15,colors.skin);rect(cx+10,cy-10+bob,5,15,colors.skin);
+  if(sitting){rect(cx-15,cy-1+bob,5,5,colors.skin);rect(cx+10,cy-4+bob,5,5,colors.skin)}
+  // head, hair, face
+  rect(cx-9,cy-27+bob,18,15,colors.skin);rect(cx-10,cy-30+bob,20,6,'#493a32');rect(cx-9,cy-25+bob,4,3,'#493a32');rect(cx+5,cy-25+bob,4,3,'#493a32');
+  rect(cx-5,cy-21+bob,2,2,'#29352e');rect(cx+3,cy-21+bob,2,2,'#29352e');rect(cx-2,cy-16+bob,5,1,'#9b5e55');
+  // tiny role badge
+  rect(cx-5,cy+18,10,3,'#f2e4b9');
+ }
+ function plant(x,y){rect(x,y+15,22,17,'#9a623e');rect(x+2,y+12,18,4,'#c38a50');rect(x+4,y,5,16,'#4b9659');rect(x+12,y-6,5,22,'#5aa66a');rect(x-3,y+5,9,6,'#70b977');rect(x+15,y+3,9,7,'#70b977')}
+ function draw(){
+  const vw=canvas.clientWidth,vh=canvas.clientHeight;ctx.clearRect(0,0,vw,vh);ctx.save();ctx.translate(offsetX,offsetY);ctx.scale(scale,scale);
+  // background and room shadow
+  rect(0,0,world.w,world.h,'#294536');rect(16,16,world.w-32,world.h-32,'#182b20');
+  // office floor tiles
+  for(let y=1;y<23;y++)for(let x=1;x<35;x++)tile(x,y,(x+y)%2?colors.floor:colors.floor2);
+  // perimeter walls
+  rect(32,32,world.w-64,20,colors.wallDark);rect(32,32,world.w-64,13,colors.wall);rect(32,32,20,world.h-64,colors.wallDark);rect(32,32,13,world.h-64,colors.wall);rect(world.w-52,32,20,world.h-64,colors.wallDark);rect(world.w-45,32,13,world.h-64,colors.wall);
+  // windows along north wall
+  for(let x=4;x<34;x+=8){rect(x*TILE,35,4*TILE,10,'#5a8290');rect(x*TILE+4,38,4*TILE-8,4,'#a9d9d0');rect(x*TILE+2*TILE,35,3,10,'#e8d5ad')}
+  // divider strips / carpet walkways
+  rect(2*TILE,11*TILE,32*TILE,2*TILE,'#b59b72');rect(2*TILE,11*TILE,32*TILE,4,'#d4bd91');
+  // reception and shared boards
+  rect(14*TILE,20*TILE,8*TILE,2*TILE,'#467451');rect(14*TILE,20*TILE,8*TILE,8,'#80a96f');rect(16*TILE,18*TILE,4*TILE,2*TILE,'#b37c4b');
+  rect(2*TILE,2*TILE,5*TILE,2*TILE,'#315d47');rect(2*TILE,2*TILE,5*TILE,6,'#6e9b70');rect(24*TILE,2*TILE,8*TILE,2*TILE,'#526d79');rect(24*TILE,2*TILE,8*TILE,6,'#a2c5b8');
+  // plants and filing shelves
+  plant(2*TILE+10,8*TILE);plant(32*TILE,8*TILE);plant(2*TILE+10,19*TILE);plant(32*TILE,19*TILE);
+  rect(8*TILE,2*TILE,3*TILE,20,'#79543b');rect(8*TILE,2*TILE,3*TILE,5,'#b17b4e');for(let k=0;k<3;k++)rect(8*TILE+8,2*TILE+8+k*6,2*TILE-16,3,['#d6b36a','#7c9caa','#c98579'][k]);
+  // assistant workstations
+  agents.forEach((a,i)=>drawDesk(a,i,elapsed));
+  // small center rug and coffee table
+  rect(15*TILE,12*TILE,6*TILE,4*TILE,'#9d765b');rect(15*TILE+5,12*TILE+5,6*TILE-10,4*TILE-10,'#c39a71');rect(17*TILE,13*TILE,2*TILE,1*TILE,'#80573d');rect(18*TILE,12*TILE+4,8,8,'#f1e4c9');
+  // selected assistant highlight
+  if(selected){const [gx,gy]=selected.desk;rect(gx*TILE+17,gy*TILE+65,64,4,'#fff0a6')}
+  ctx.restore();
+ }
+ function screenPoint(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ function worldPoint(p){return{x:(p.x-offsetX)/scale,y:(p.y-offsetY)/scale}}
+ function hitAgent(p){return agents.find(a=>{const[gx,gy]=a.desk,cx=gx*TILE+49,cy=gy*TILE+87;return p.x>=cx-22&&p.x<=cx+22&&p.y>=cy-35&&p.y<=cy+20})}
+ canvas.addEventListener('pointerdown',e=>{const p=screenPoint(e),w=worldPoint(p),a=hitAgent(w);if(a){selected=a;document.querySelector('#agentRole').textContent=a.role;document.querySelector('#agentName').textContent=a.name;document.querySelector('#agentDescription').textContent=a.desc;document.querySelector('#agentStatus').textContent=a.status;document.querySelector('#agentCard').classList.add('show');draw();return}drag={x:p.x,y:p.y,ox:offsetX,oy:offsetY};canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=screenPoint(e);offsetX=drag.ox+p.x-drag.x;offsetY=drag.oy+p.y-drag.y;draw()});
+ function endDrag(){drag=null;canvas.classList.remove('dragging')}canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+ function zoom(f){const cx=canvas.clientWidth/2,cy=canvas.clientHeight/2;const next=Math.max(.55,Math.min(1.65,scale*f));offsetX=cx-(cx-offsetX)*(next/scale);offsetY=cy-(cy-offsetY)*(next/scale);scale=next;draw()}
+ document.querySelector('#zoomIn').onclick=()=>zoom(1.15);document.querySelector('#zoomOut').onclick=()=>zoom(.87);
+ document.querySelector('#resetView').onclick=()=>{scale=Math.min(canvas.clientWidth/world.w,canvas.clientHeight/world.h)*.94;offsetX=(canvas.clientWidth-world.w*scale)/2;offsetY=(canvas.clientHeight-world.h*scale)/2;draw()};
  document.querySelector('#closeCard').onclick=()=>document.querySelector('#agentCard').classList.remove('show');
- document.querySelector('#resetView').onclick=()=>{camera.position.set(12,13,15);controls.target.set(0,0,0);controls.update()};
- const clock=new THREE.Clock();
- function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();agents.forEach((a,i)=>{a.avatar.position.y=.035*Math.sin(t*2+i);a.avatar.rotation.y=.08*Math.sin(t*.7+i)});controls.update();renderer.render(scene,camera)}
- animate();
- const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});resize.observe(host);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.08:.92)},{passive:false});
+ function animate(ts){if(ts-last>75){elapsed=ts/1000;draw();last=ts}requestAnimationFrame(animate)}
+ const resize=new ResizeObserver(()=>{fit();scale=Math.min(canvas.clientWidth/world.w,canvas.clientHeight/world.h)*.94;offsetX=(canvas.clientWidth-world.w*scale)/2;offsetY=(canvas.clientHeight-world.h*scale)/2;draw()});resize.observe(canvas.parentElement);fit();scale=Math.min(canvas.clientWidth/world.w,canvas.clientHeight/world.h)*.94;offsetX=(canvas.clientWidth-world.w*scale)/2;offsetY=(canvas.clientHeight-world.h*scale)/2;draw();requestAnimationFrame(animate);
 }
 </script>
 </body></html>
