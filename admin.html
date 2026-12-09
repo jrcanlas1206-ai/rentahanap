@@ -21,7 +21,7 @@ window.supabaseReady=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@
 </script>
 </head>
 <body>
-<header><div class="wrap nav"><div class="brand">⌂ Rentahanap · Admin</div><div><a href="/" style="margin-right:14px;color:#145c43">View website</a><button class="alt" onclick="logout()">Log out</button></div></div></header>
+<header><div class="wrap nav"><div class="brand">⌂ Rentahanap · Admin</div><div><a href="/office.html" style="margin-right:14px;color:#145c43;font-weight:750">3D AI Office</a><a href="/" style="margin-right:14px;color:#145c43">View website</a><button class="alt" onclick="logout()">Log out</button></div></div></header>
 <main class="wrap">
 <section class="panel" id="loginPanel"><h2>Administrator sign in</h2><p class="muted">This page is restricted to accounts explicitly assigned the admin role by the platform owner.</p><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button onclick="login()">Sign in</button><div id="loginMsg" class="msg hidden"></div></section>
 <section id="adminPanel" class="hidden"><h1>Moderation dashboard</h1><p id="adminIdentity" class="muted"></p>
