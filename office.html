@@ -53,7 +53,7 @@ if(await authorize())startOffice();
 supabase.auth.onAuthStateChange((_event,session)=>{if(!session)gate.style.display='grid';else{gate.style.display='none';startOffice()}});
 function buildOffice(){
  const canvas=document.querySelector('#world'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
- const TILE=32,world={w:36*TILE,h:24*TILE},agents=[
+ const TILE=32,world={w:40*TILE,h:30*TILE},agents=[
  {id:'lister',name:'Lister',role:'Owner listing assistant',desc:'Welcomes property owners, collects property details, and guides them through preparing a rental listing.',color:'#4f91bd',desk:[5,5],status:'Ready · demo animation'},
  {id:'checker',name:'Checker',role:'Listing verification assistant',desc:'Checks listing completeness and flags possible duplicate details, suspicious prices, missing information, and photo issues.',color:'#d6ad4d',desk:[13,5],status:'Reviewing · demo animation'},
  {id:'finder',name:'Finder',role:'Renter matching assistant',desc:'Helps renters discover homes by budget, location, property type, and preferred amenities.',color:'#cf8292',desk:[21,5],status:'Matching · demo animation'},
@@ -102,23 +102,66 @@ function buildOffice(){
   // background and room shadow
   rect(0,0,world.w,world.h,'#294536');rect(16,16,world.w-32,world.h-32,'#182b20');
   // office floor tiles
-  for(let y=1;y<23;y++)for(let x=1;x<35;x++)tile(x,y,(x+y)%2?colors.floor:colors.floor2);
+  for(let y=1;y<29;y++)for(let x=1;x<39;x++)tile(x,y,(x+y)%2?colors.floor:colors.floor2);
   // perimeter walls
   rect(32,32,world.w-64,20,colors.wallDark);rect(32,32,world.w-64,13,colors.wall);rect(32,32,20,world.h-64,colors.wallDark);rect(32,32,13,world.h-64,colors.wall);rect(world.w-52,32,20,world.h-64,colors.wallDark);rect(world.w-45,32,13,world.h-64,colors.wall);
   // windows along north wall
-  for(let x=4;x<34;x+=8){rect(x*TILE,35,4*TILE,10,'#5a8290');rect(x*TILE+4,38,4*TILE-8,4,'#a9d9d0');rect(x*TILE+2*TILE,35,3,10,'#e8d5ad')}
+  for(let x=4;x<38;x+=8){rect(x*TILE,35,4*TILE,10,'#5a8290');rect(x*TILE+4,38,4*TILE-8,4,'#a9d9d0');rect(x*TILE+2*TILE,35,3,10,'#e8d5ad')}
   // divider strips / carpet walkways
   rect(2*TILE,11*TILE,32*TILE,2*TILE,'#b59b72');rect(2*TILE,11*TILE,32*TILE,4,'#d4bd91');
   // reception and shared boards
   rect(14*TILE,20*TILE,8*TILE,2*TILE,'#467451');rect(14*TILE,20*TILE,8*TILE,8,'#80a96f');rect(16*TILE,18*TILE,4*TILE,2*TILE,'#b37c4b');
   rect(2*TILE,2*TILE,5*TILE,2*TILE,'#315d47');rect(2*TILE,2*TILE,5*TILE,6,'#6e9b70');rect(24*TILE,2*TILE,8*TILE,2*TILE,'#526d79');rect(24*TILE,2*TILE,8*TILE,6,'#a2c5b8');
   // plants and filing shelves
-  plant(2*TILE+10,8*TILE);plant(32*TILE,8*TILE);plant(2*TILE+10,19*TILE);plant(32*TILE,19*TILE);
+  plant(2*TILE+10,8*TILE);plant(36*TILE,8*TILE);plant(2*TILE+10,26*TILE);
   rect(8*TILE,2*TILE,3*TILE,20,'#79543b');rect(8*TILE,2*TILE,3*TILE,5,'#b17b4e');for(let k=0;k<3;k++)rect(8*TILE+8,2*TILE+8+k*6,2*TILE-16,3,['#d6b36a','#7c9caa','#c98579'][k]);
   // assistant workstations
   agents.forEach((a,i)=>drawDesk(a,i,elapsed));
-  // small center rug and coffee table
-  rect(15*TILE,12*TILE,6*TILE,4*TILE,'#9d765b');rect(15*TILE+5,12*TILE+5,6*TILE-10,4*TILE-10,'#c39a71');rect(17*TILE,13*TILE,2*TILE,1*TILE,'#80573d');rect(18*TILE,12*TILE+4,8,8,'#f1e4c9');
+  // Pixel-art break and facilities wing in the southeast corner
+  // Room floor and partitions
+  rect(27*TILE,20*TILE,12*TILE,8*TILE,'#b9a77f');
+  rect(27*TILE,20*TILE,12*TILE,5,'#8b704e');rect(27*TILE,20*TILE,5,8*TILE,'#8b704e');
+  rect(27*TILE,20*TILE,12*TILE,4,'#ead9b6');
+  // Pantry walls, doorway and sign
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  rect(28*TILE,20*TILE,6*TILE,5,'#d8c49b');
+  // Pantry counters, fridge, microwave, sink and dining table
+  rect(28*TILE+8,21*TILE,5*TILE-16,18,'#80563b');rect(28*TILE+8,21*TILE,5*TILE-16,5,'#d2a16b');
+  rect(28*TILE+14,21*TILE+24,30,43,'#dce4d7');rect(28*TILE+18,21*TILE+30,22,5,'#9eb8b0');rect(28*TILE+18,21*TILE+42,22,2,'#a3b7ad');
+  rect(31*TILE+10,21*TILE+24,35,22,'#6a7771');rect(31*TILE+14,21*TILE+28,27,12,'#263e3d');rect(31*TILE+18,21*TILE+31,17,5,'#a7d5c8');
+  rect(29*TILE,23*TILE,3*TILE,8,'#9a633f');rect(29*TILE,23*TILE,3*TILE,4,'#c48b55');
+  rect(29*TILE+10,23*TILE+14,20,12,'#d5e8dc');rect(29*TILE+14,23*TILE+17,12,5,'#7eaaa0');
+  rect(30*TILE,26*TILE,2*TILE,24,'#95633f');rect(30*TILE,26*TILE,2*TILE,5,'#c18a54');
+  rect(29*TILE+6,27*TILE,8,8,'#344d3e');rect(31*TILE+10,27*TILE,8,8,'#344d3e');
+  // Restroom cubicle at far right with toilet and hand basin
+  rect(34*TILE,20*TILE,5*TILE,8*TILE,'#b6c9b7');rect(34*TILE,20*TILE,5*TILE,5,'#668675');
+  rect(34*TILE+7,21*TILE,4*TILE-14,5,'#e5eee2');rect(34*TILE+12,22*TILE,24,31,'#f0eee1');rect(34*TILE+15,22*TILE+4,18,12,'#d7e2d9');rect(34*TILE+16,22*TILE+19,16,8,'#f8f5e9');
+  rect(36*TILE+8,25*TILE,25,17,'#e8eee7');rect(36*TILE+13,25*TILE+5,15,7,'#9fc8c0');rect(36*TILE+19,25*TILE+12,4,3,'#758c82');
+  // Room labels in a chunky pixel font
+  ctx.fillStyle='#334838';ctx.font='bold 12px monospace';ctx.fillText('PANTRY',28*TILE+10,20*TILE+15);ctx.fillText('RESTROOM',34*TILE+7,20*TILE+15);
+  // Coffee vending machine just outside the pantry
+  rect(25*TILE,22*TILE,22,54,'#355d65');rect(25*TILE+4,22*TILE+4,14,16,'#9ed2c3');rect(25*TILE+5,22*TILE+25,12,17,'#263e42');rect(25*TILE+8,22*TILE+47,7,4,'#e5c77c');rect(25*TILE+8,22*TILE+19,7,3,'#f4e7c7');
+  ctx.fillStyle='#e9f3df';ctx.font='bold 9px monospace';ctx.fillText('COFFEE',25*TILE-2,22*TILE-5);
+  // Water cooler and first-aid station
+  rect(24*TILE,17*TILE,19,38,'#d9e6df');rect(24*TILE+4,17*TILE-5,11,12,'#70aeb1');rect(24*TILE+6,17*TILE+14,8,14,'#8fc7bd');rect(24*TILE+7,17*TILE+30,6,4,'#587b73');
+  rect(23*TILE,15*TILE,30,20,'#f1ead6');rect(23*TILE+4,15*TILE+4,22,12,'#d66e65');rect(23*TILE+13,15*TILE+5,5,10,'#f7eee0');rect(23*TILE+10,15*TILE+8,11,4,'#f7eee0');
+  // Printer/copier and paper stack near the operations area
+  rect(3*TILE,13*TILE,42,32,'#d7d9c9');rect(3*TILE+5,13*TILE+5,32,8,'#6d8880');rect(3*TILE+10,13*TILE+18,22,5,'#f2ead7');rect(3*TILE+15,13*TILE+25,15,3,'#a6b7ac');
+  // Lounge corner: sofa, side table, magazines and wall clock
+  rect(15*TILE,13*TILE,4*TILE,2*TILE,'#66836c');rect(15*TILE,13*TILE,4*TILE,8,'#9ab28d');rect(15*TILE+6,13*TILE+18,4*TILE-12,8,'#e6d6b8');
+  rect(19*TILE,14*TILE,30,23,'#9a633f');rect(19*TILE+4,14*TILE+4,22,14,'#d4a16a');rect(20*TILE,15*TILE,10,3,'#f3e6ca');
+  rect(12*TILE,2*TILE,20,20,'#f0e8d5');rect(12*TILE+7,2*TILE+7,6,6,'#b56f58');
+  // Reception sign and a small waste bin
+  rect(15*TILE,19*TILE,6*TILE,2*TILE,'#467451');rect(15*TILE,19*TILE,6*TILE,7,'#80a96f');
+  rect(23*TILE,27*TILE,15,18,'#60766a');rect(23*TILE+3,27*TILE+3,9,3,'#b8c7b8');
   // selected assistant highlight
   if(selected){const [gx,gy]=selected.desk;rect(gx*TILE+17,gy*TILE+65,64,4,'#fff0a6')}
   ctx.restore();
