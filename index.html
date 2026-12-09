@@ -93,17 +93,17 @@ function toggleFacebookImport(){const panel=$('facebookImportPanel');panel.class
 function readLabeledValue(text,labels){for(const label of labels){const re=new RegExp('(?:^|\\n)\\s*'+label+'\\s*[:：-]\\s*([^\\n|]+)','i');const m=text.match(re);if(m)return m[1].trim().replace(/[;,]+$/,'')}return ''}
 function importFacebookPost(){
  const raw=$('facebookPostText').value.trim();if(raw.length<20){$('facebookImportMessage').textContent='Paste the text of your Facebook post first.';return}
- const lines=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
- const title=(lines.find(x=>x.length>5&&!/^https?:\\/\\//i.test(x)&&!/^#[\\w]+/.test(x))||'').replace(/^FOR RENT[!:\s-]*/i,'').replace(/^📍\\s*/,'').slice(0,120);
- const money=raw.match(/(?:₱|PHP\\s?)(\\d[\\d,]*(?:\\.\\d{1,2})?)/i)||raw.match(/(?:monthly rent|monthly|rent|price)\\s*[:=-]?\\s*(\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(k)?/i);
+ const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const title=(lines.find(x=>x.length>5&&!/^https?:\/\//i.test(x)&&!/^#[\w]+/.test(x))||'').replace(/^FOR RENT[!:\s-]*/i,'').replace(/^📍\s*/,'').slice(0,120);
+ const money=raw.match(/(?:₱|PHP\s?)(\d[\d,]*(?:\.\d{1,2})?)/i)||raw.match(/(?:monthly rent|monthly|rent|price)\s*[:=-]?\s*(\d[\d,]*(?:\.\d{1,2})?)\s*(k)?/i);
  let amount='';if(money){amount=Number(money[1].replace(/,/g,''));if(money[2]&&/k/i.test(money[2]))amount*=1000}
- const typeMatch=raw.match(/\\b(apartment|room|bedspace|dormitory|condo|house)\\b/i);
+ const typeMatch=raw.match(/\b(apartment|room|bedspace|dormitory|condo|house)\b/i);
  const city=readLabeledValue(raw,'city|municipality|town');
  const province=readLabeledValue(raw,'province');
  const barangay=readLabeledValue(raw,'barangay|brgy');
  const address=readLabeledValue(raw,'address|location');
- const beds=raw.match(/(\\d+)\\s*(?:bedrooms?|br)\\b/i);
- const baths=raw.match(/(\\d+)\\s*(?:bathrooms?|baths?|cr)\\b/i);
+ const beds=raw.match(/(\d+)\s*(?:bedrooms?|br)\b/i);
+ const baths=raw.match(/(\d+)\s*(?:bathrooms?|baths?|cr)\b/i);
  if(title)$('postTitle').value=title;
  if(amount>0&&amount<=10000000)$('postPrice').value=amount;
  if(typeMatch){const t=typeMatch[1].toLowerCase();$('postType').value=t==='house'?'House':t==='condo'?'Condo':t==='room'?'Room':t==='bedspace'?'Bedspace':t==='dormitory'?'Dormitory':'Apartment'}
