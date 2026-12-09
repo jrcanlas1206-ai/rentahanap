@@ -82,19 +82,51 @@ function buildOffice(){
   drawAvatar(x+49,y+87,a,i,t,true);
  }
  function drawAvatar(cx,cy,a,i,t,sitting=false){
-  const bob=Math.floor(Math.sin(t*4+i)*1.5),walk=Math.floor(Math.sin(t*7+i)*2);
-  // shadow
-  rect(cx-12,cy+12,25,5,'#27362a55');
-  // legs
-  rect(cx-8,cy+4,7,12+(sitting?0:walk),colors.pants);rect(cx+2,cy+4,7,12-(sitting?0:walk),colors.pants);
-  // body and arms
-  rect(cx-11,cy-13+bob,22,20,a.color);rect(cx-15,cy-10+bob,5,15,colors.skin);rect(cx+10,cy-10+bob,5,15,colors.skin);
-  if(sitting){rect(cx-15,cy-1+bob,5,5,colors.skin);rect(cx+10,cy-4+bob,5,5,colors.skin)}
-  // head, hair, face
-  rect(cx-9,cy-27+bob,18,15,colors.skin);rect(cx-10,cy-30+bob,20,6,'#493a32');rect(cx-9,cy-25+bob,4,3,'#493a32');rect(cx+5,cy-25+bob,4,3,'#493a32');
-  rect(cx-5,cy-21+bob,2,2,'#29352e');rect(cx+3,cy-21+bob,2,2,'#29352e');rect(cx-2,cy-16+bob,5,1,'#9b5e55');
-  // tiny role badge
-  rect(cx-5,cy+18,10,3,'#f2e4b9');
+  // Detailed 2x pixel sprites: unique hair, face, outfit and role accessories.
+  // Motion is intentionally subtle so the characters feel alive without distracting.
+  const bob=Math.round(Math.sin(t*3.2+i*.8)*1.4);
+  const typing=Math.round(Math.sin(t*10+i)*2);
+  const blink=(Math.floor(t*2.1+i*1.7)%9===0);
+  const skin=['#f1bd91','#d99a70','#f0c49d','#c9825f'][i%4];
+  const hair=['#342a28','#4b3027','#252a35','#70452f'][i%4];
+  const px=(x,y,w,h,c)=>rect(cx+x,cy+y+bob,w,h,c);
+  // floor shadow, shoes and legs
+  rect(cx-13,cy+17,27,5,'#27362a55');
+  px(-9,10,7,10,colors.pants);px(2,10,7,10,colors.pants);
+  px(-10,18,9,4,'#293b43');px(2,18,9,4,'#293b43');
+  // neck and torso, with collar and waist detail
+  px(-4,-9,8,5,skin);px(-11,-6,22,19,a.color);
+  px(-7,-6,4,5,'#ffffff');px(3,-6,4,5,'#ffffff');
+  px(-2,-2,4,8,'#ffffff55');px(-8,9,16,2,'#243d35');
+  // sleeves and animated working arms
+  px(-15,-4,5,10,a.color);px(10,-4,5,10,a.color);
+  px(-16,4+typing,5,5,skin);px(11,4-typing,5,5,skin);
+  if(sitting){px(-16,7+typing,5,3,skin);px(11,7-typing,5,3,skin)}
+  // ears, head, hair silhouette and side locks
+  px(-10,-25,20,16,skin);px(-12,-22,3,9,skin);px(9,-22,3,9,skin);
+  px(-11,-28,22,7,hair);px(-10,-31,17,4,hair);
+  px(-12,-25,4,9,hair);px(8,-25,4,8,hair);
+  // fringe variations by assistant
+  if(i%4===0){px(-7,-27,10,4,hair);px(1,-25,5,3,hair)}
+  if(i%4===1){px(-10,-27,7,5,hair);px(2,-28,8,4,hair)}
+  if(i%4===2){px(-5,-30,12,4,hair);px(-9,-26,5,3,hair)}
+  if(i%4===3){px(-8,-29,15,5,hair);px(5,-25,5,5,hair)}
+  // eyes, blink frame, brows and smile
+  if(!blink){px(-6,-19,3,3,'#26332d');px(4,-19,3,3,'#26332d')}
+  else {px(-6,-18,3,1,'#26332d');px(4,-18,3,1,'#26332d')}
+  px(-7,-22,4,1,hair);px(3,-22,4,1,hair);px(-2,-14,5,1,'#a75f55');
+  // character-specific pixel accessories: headset, glasses, cap, hair clip, etc.
+  if(i===0){px(-13,-23,3,11,'#344d64');px(10,-21,3,8,'#344d64');px(12,-14,4,2,'#f2d27b')}
+  if(i===1){px(-9,-19,18,2,'#d8c58e');px(-7,-18,2,4,'#d8c58e');px(5,-18,2,4,'#d8c58e');px(0,-13,3,2,'#d8c58e')}
+  if(i===2){px(-12,-30,24,4,'#e7c6a0');px(-5,-34,10,4,'#cf8292')}
+  if(i===3){px(7,-31,5,5,'#e9d28a');px(9,-29,2,2,'#fff0b4')}
+  if(i===4){px(-13,-23,3,10,'#314a57');px(10,-21,3,8,'#314a57');px(12,-14,4,2,'#b8e8dc')}
+  if(i===5){px(-9,-31,18,4,'#e7c18b');px(-4,-34,8,4,'#d58b50')}
+  if(i===6){px(-8,-19,5,4,'#283c4b');px(3,-19,5,4,'#283c4b');px(-3,-18,6,2,'#283c4b')}
+  if(i===7){px(-11,-29,22,5,'#394c3c');px(-8,-33,16,4,'#526a4e');px(-3,-33,6,2,'#d6d9a0')}
+  // ID badge and a small animated sparkle on the workstation side
+  px(-4,12,8,4,'#f4e7c5');px(-1,13,2,2,a.color);
+  if(Math.sin(t*2+i)>0.94){px(15,-29,3,3,'#f5d67d');px(16,-34,1,3,'#f5d67d')}
  }
  function plant(x,y){rect(x,y+15,22,17,'#9a623e');rect(x+2,y+12,18,4,'#c38a50');rect(x+4,y,5,16,'#4b9659');rect(x+12,y-6,5,22,'#5aa66a');rect(x-3,y+5,9,6,'#70b977');rect(x+15,y+3,9,7,'#70b977')}
  function draw(){
