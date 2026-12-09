@@ -79,7 +79,7 @@ window.supabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-j
 #rentahanapChatInput:focus{outline:0;border-color:#71ad89;box-shadow:0 0 0 3px #e5f3e9}
 #rentahanapChatSend{border:0;border-radius:11px;background:#105f45;color:white;padding:11px 14px;font-weight:800}
 #rentahanapChatSend:disabled{opacity:.55;cursor:wait}
-.rhc-note{text-align:center;color:#7a887f;font-size:10px;margin-top:8px}
+.rhc-quick{display:flex;gap:6px;overflow-x:auto;margin-bottom:9px;padding-bottom:3px}.rhc-quick button{white-space:nowrap;border:1px solid #dce8df;background:#f5faf6;color:#176044;border-radius:18px;padding:6px 9px;font-size:10px;font-weight:750}.rhc-link{display:inline-block;margin:8px 7px 0 0;color:#126044;font-size:12px;font-weight:800;text-decoration:underline}.rhc-note{text-align:center;color:#7a887f;font-size:10px;margin-top:8px}
 @media(max-width:560px){#rentahanapChatLauncher{right:14px;bottom:14px;padding:13px 15px}#rentahanapChatPanel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(600px,calc(100dvh - 88px))}}
 </style>
 </head>
@@ -345,16 +345,25 @@ document.querySelectorAll('.modalback').forEach(back=>back.addEventListener('cli
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 </script>
 
-<button id="rentahanapChatLauncher" type="button" onclick="toggleRentahanapChat()" aria-controls="rentahanapChatPanel" aria-expanded="false">✦ Ask Rentahanap</button>
-<section id="rentahanapChatPanel" aria-label="Rentahanap AI assistant">
- <div class="rhc-head"><div><strong>Rentahanap AI Assistant</strong><small>Rental search help · Philippines</small></div><button class="rhc-close" type="button" onclick="toggleRentahanapChat(false)" aria-label="Close chat">×</button></div>
+<button id="rentahanapChatLauncher" type="button" onclick="toggleRentahanapChat()" aria-controls="rentahanapChatPanel" aria-expanded="false">⌂ Rental help</button>
+<section id="rentahanapChatPanel" aria-label="Rentahanap rental help chatbot">
+ <div class="rhc-head"><div><strong>Rentahanap Help Desk</strong><small>Automated rental guide · Philippines</small></div><button class="rhc-close" type="button" onclick="toggleRentahanapChat(false)" aria-label="Close chat">×</button></div>
  <div id="rentahanapChatMessages" role="log" aria-live="polite"></div>
- <div class="rhc-compose"><form onsubmit="sendRentahanapChat(event)"><textarea id="rentahanapChatInput" rows="1" maxlength="1200" placeholder="Ask about rentals, budget or location…" aria-label="Your message"></textarea><button id="rentahanapChatSend" type="submit">Send</button></form><div class="rhc-note">Uses approved Rentahanap listings. Commute routes open in Google Maps.</div></div>
+ <div class="rhc-compose">
+  <div class="rhc-quick"><button type="button" onclick="sendRentahanapQuick('Show apartments under ₱10,000')">Under ₱10k</button><button type="button" onclick="sendRentahanapQuick('How do I check commute routes?')">Commute map</button><button type="button" onclick="sendRentahanapQuick('How can I post my property?')">Post a property</button></div>
+  <form onsubmit="sendRentahanapChat(event)"><textarea id="rentahanapChatInput" rows="1" maxlength="500" placeholder="Type your rental question…" aria-label="Your message"></textarea><button id="rentahanapChatSend" type="submit">Send</button></form>
+  <div class="rhc-note">Automated help using Rentahanap listings and guides. Not a live agent.</div>
+ </div>
 </section>
 <script>
-let rentahanapChatHistory=[];
-function addRentahanapChatBubble(role,text){
- const box=document.createElement('div');box.className='rhc-bubble '+role;box.textContent=text;
+function addRentahanapChatBubble(role,text,links=[]){
+ const box=document.createElement('div');box.className='rhc-bubble '+role;
+ const paragraph=document.createElement('div');paragraph.textContent=text;box.appendChild(paragraph);
+ for(const item of links){
+  const link=document.createElement('a');link.href=item.href;link.textContent=item.label;link.className='rhc-link';
+  if(item.external){link.target='_blank';link.rel='noopener noreferrer'}
+  box.appendChild(link);
+ }
  document.getElementById('rentahanapChatMessages').appendChild(box);
  const area=document.getElementById('rentahanapChatMessages');area.scrollTop=area.scrollHeight;
 }
@@ -362,25 +371,78 @@ function toggleRentahanapChat(force){
  const panel=document.getElementById('rentahanapChatPanel'),button=document.getElementById('rentahanapChatLauncher');
  const open=typeof force==='boolean'?force:!panel.classList.contains('open');
  panel.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));
- if(open&&!rentahanapChatHistory.length){
-  const welcome='Hi! I can help you search approved rental listings, compare monthly rent and move-in costs, and use the map to check routes to work or school. What area and budget are you considering?';
-  rentahanapChatHistory.push({role:'assistant',content:welcome});addRentahanapChatBubble('assistant',welcome);
+ if(open&&!panel.dataset.welcomed){
+  panel.dataset.welcomed='true';
+  addRentahanapChatBubble('assistant','Hello! Welcome to Rentahanap. I can help you browse available rentals, check budgets, understand listing details and find your way to the map. What are you looking for?');
   document.getElementById('rentahanapChatInput').focus();
  }
 }
-async function sendRentahanapChat(event){
+function sendRentahanapQuick(message){
+ const input=document.getElementById('rentahanapChatInput');input.value=message;
+ sendRentahanapChat({preventDefault(){},target:input.form});
+}
+function rentahanapBudgetFromMessage(message){
+ const match=message.match(/(?:₱|php)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/i);
+ if(!match)return null;
+ let value=Number(match[1].replace(/,/g,''));if(match[2])value*=1000;
+ return Number.isFinite(value)&&value>=1000?value:null;
+}
+function rentahanapTypeFromMessage(message){
+ const m=message.toLowerCase();
+ if(/\b(bedspace|dorm)\b/.test(m))return 'bedspace';
+ if(/\b(condo|condominium)\b/.test(m))return 'condo';
+ if(/\b(room|boarding)\b/.test(m))return 'room';
+ if(/\b(house|townhouse)\b/.test(m))return 'house';
+ if(/\b(apartment|flat)\b/.test(m))return 'apartment';
+ return '';
+}
+function rentahanapFindMatches(message){
+ const m=message.toLowerCase(),budget=rentahanapBudgetFromMessage(message),type=rentahanapTypeFromMessage(message);
+ const all=Array.isArray(listings)?listings.filter(x=>String(x.status||'approved').toLowerCase()==='approved'):[];
+ const locationWords=all.flatMap(x=>[x.barangay,x.city,x.province]).filter(Boolean);
+ const location=locationWords.find(value=>m.includes(String(value).toLowerCase()));
+ let matches=all.filter(x=>(!budget||Number(x.monthly_rent)<=budget)&&(!type||String(x.property_type||'').toLowerCase().includes(type))&&(!location||[x.barangay,x.city,x.province].some(v=>String(v||'').toLowerCase()===String(location).toLowerCase())));
+ matches.sort((a,b)=>Number(a.monthly_rent)-Number(b.monthly_rent));
+ return {matches:matches.slice(0,4),count:matches.length,budget,type,location,total:all.length};
+}
+function rentahanapReply(message){
+ const m=message.toLowerCase();
+ const links=[{label:'Browse rental listings',href:'/#rentals'},{label:'Open rental map',href:'/map.html'}];
+ if(/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(m)&&m.split(/\s+/).length<6)
+  return {text:'Hi there! 👋 I can help you find a rental by location, budget or property type. Try asking “Show apartments under ₱10,000” or use the quick buttons below.',links:[]};
+ if(/\b(commute|commuting|route|directions|travel to work|going to work|map|distance)\b/.test(m))
+  return {text:'You can use the Rentahanap map to view listings that have map pins. Enter your workplace, school or destination, then open directions in Google Maps to compare route options. Not every listing has a map pin yet.',links:[{label:'Open Rentahanap map',href:'/map.html'}]};
+ if(/\b(post|list|advertise|upload).{0,30}(property|apartment|room|rental)|\b(owner|landlord)\b/.test(m))
+  return {text:'To post a rental, choose “List property” on the website, create an account or log in, then complete the property details and upload photos. New listings are submitted for review and are not public until approved.',links:[{label:'Start listing a property',href:'/#',},{label:'Read the listing steps',href:'/#how'}]};
+ if(/\b(register|sign up|signup|create account|login|log in|password)\b/.test(m))
+  return {text:'Select “Log in / Sign up” at the top of Rentahanap. You can create an account with your email, then sign in to manage your rental inquiries, saved properties or listings.',links:[]};
+ if(/\b(advance|deposit|security deposit|move.?in|payment|fees?)\b/.test(m))
+  return {text:'Move-in costs depend on each property. Check the listing for its required advance payment, security deposit and lease terms. You can also use the Move-in Calculator on the homepage to estimate the total. Never send money before verifying the property and the person offering it.',links:[{label:'Open move-in calculator',href:'/#rentalBudget'}]};
+ if(/\b(safe|scam|fraud|legit|verify|trusted|owner|agent)\b/.test(m))
+  return {text:'Please verify the person offering the property, inspect the unit in person or through a trusted live video viewing, confirm the address and written terms, and request a receipt for any payment. Provider type on a listing is self-declared and is not independent verification. Report suspicious listings through the website.',links:[{label:'Browse listings',href:'/#rentals'}]};
+ if(/\b(contact|support|help desk|report|complaint)\b/.test(m))
+  return {text:'For a listing concern, open the property details and use the report option if available. This chatbot is automated and cannot connect you to a live support agent yet.',links:[{label:'Browse listings',href:'/#rentals'}]};
+ if(/\b(apartment|room|bedspace|dorm|condo|house|rental|rent|budget|under|below|find|looking)\b/.test(m)||rentahanapBudgetFromMessage(message)){
+  const result=rentahanapFindMatches(message);
+  if(!result.total)return {text:'There are no approved rental listings available in the database yet. You can check again later or open the map once owners add listings with location pins.',links:[{label:'Open rental map',href:'/map.html'},{label:'List a property',href:'/#'}]};
+  if(!result.count)return {text:'I could not find an approved listing matching those filters right now. Try increasing your budget, choosing another property type or removing the location filter.',links};
+  const intro='I found '+result.count+' approved listing'+(result.count===1?'':'s')+(result.budget?' within ₱'+result.budget.toLocaleString('en-PH'):'')+(result.location?' in '+result.location:'')+'. Here are the lowest-priced matches:';
+  const details=result.matches.map((x,i)=>(i+1)+'. '+(x.title||'Rental property')+' — ₱'+Number(x.monthly_rent||0).toLocaleString('en-PH')+'/month\n   '+[x.barangay,x.city,x.province].filter(Boolean).join(', ')+' · '+(x.property_type||'Property')+(x.bedrooms?' · '+x.bedrooms+' bedroom(s)':'')).join('\n');
+  const propertyLinks=result.matches.map((x,i)=>({label:'View listing '+(i+1),href:'/#property='+encodeURIComponent(x.id)}));
+  return {text:intro+'\n'+details,links:propertyLinks.concat([{label:'See all listings',href:'/#rentals'},{label:'View rental map',href:'/map.html'}])};
+ }
+ return {text:'I can help with rental searches, budgets, property types, move-in costs, posting a property and map directions. Try “Show apartments under ₱12,000 in Angeles City” or choose one of the quick options.',links};
+}
+function sendRentahanapChat(event){
  event.preventDefault();const input=document.getElementById('rentahanapChatInput'),send=document.getElementById('rentahanapChatSend');
  const message=input.value.trim();if(!message||send.disabled)return;
- input.value='';rentahanapChatHistory.push({role:'user',content:message});addRentahanapChatBubble('user',message);
+ input.value='';addRentahanapChatBubble('user',message);
  send.disabled=true;send.textContent='…';
- try{
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:rentahanapChatHistory.slice(-10)})});
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload.error||'The assistant is temporarily unavailable. Please try again later.');
-  const answer=String(payload.reply||'I could not generate a reply. Please try again.');
-  rentahanapChatHistory.push({role:'assistant',content:answer});addRentahanapChatBubble('assistant',answer);
- }catch(error){addRentahanapChatBubble('assistant',error.message||'Sorry, something went wrong.');}
- finally{send.disabled=false;send.textContent='Send';input.focus();}
+ window.setTimeout(()=>{
+  try{const reply=rentahanapReply(message);addRentahanapChatBubble('assistant',reply.text,reply.links||[]);}
+  catch(error){addRentahanapChatBubble('assistant','Sorry, I could not process that request. Please use the rental search or map page instead.');}
+  finally{send.disabled=false;send.textContent='Send';input.focus();}
+ },180);
 }
 </script>
 </body></html>
