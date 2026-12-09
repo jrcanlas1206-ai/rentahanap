@@ -168,5 +168,53 @@ function escapeHTML(value) {
   })[char]);
 }
 loadListings();
+
+// UI handlers used by the page's inline onclick attributes.
+// These keep the current prototype behavior; they do not create accounts
+// or submit listings/reports/inquiries to Supabase.
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.add('show');
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.remove('show');
+}
+
+function searchFromHero() {
+  const location = document.getElementById('heroLocation');
+  const type = document.getElementById('heroType');
+  const budget = document.getElementById('heroBudget');
+  document.getElementById('filterLocation').value = location?.value || '';
+  document.getElementById('filterType').value = type?.value || '';
+  document.getElementById('filterBudget').value = budget?.value || '';
+  renderListings();
+  document.getElementById('rentals').scrollIntoView({ behavior: 'smooth' });
+}
+
+function submitDemo(messageId) {
+  const message = document.getElementById(messageId);
+  if (message) message.classList.add('show');
+}
+
+function contactListing(id) {
+  const listing = listings.find(item => String(item.id) === String(id));
+  const name = document.getElementById('contactName');
+  if (name) name.textContent = listing
+    ? 'Inquiry about: ' + listing.title
+    : 'Listing contact details';
+  openModal('contactModal');
+}
+
+function reportListing(id) {
+  const listing = listings.find(item => String(item.id) === String(id));
+  const name = document.getElementById('reportListingName');
+  if (name) name.textContent = listing
+    ? 'Report concern about: ' + listing.title + '. Please share factual details.'
+    : 'Help us review this listing. Please share factual details.';
+  openModal('reportModal');
+}
+
 </script>
 </body></html>
