@@ -90,7 +90,7 @@ async function updateAccountUI(){const b=$('accountBtn');if(!b)return;b.textCont
 function openAccount(){if(currentUser){openModal('dashboardModal');refreshDashboard()}else{setAuthMode('login');openModal('accountModal')}}
 
 function toggleFacebookImport(){const panel=$('facebookImportPanel');panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))$('facebookPostText').focus()}
-function readLabeledValue(text,labels){for(const label of labels){const re=new RegExp('(?:^|\\n)\\s*(?:'+label+')\\s*[:：-]\\s*([^\\n|]+)','i');const m=text.match(re);if(m)return m[1].trim().replace(/[;,]+$/,'')}return ''}
+function readLabeledValue(text,labels){for(const label of (Array.isArray(labels)?labels:[labels])){const re=new RegExp('(?:^|\\n)\\s*(?:'+label+')\\s*[:：-]\\s*([^\\n|]+)','i');const m=text.match(re);if(m)return m[1].trim().replace(/[;,]+$/,'')}return ''}
 function importFacebookPost(){
  const raw=$('facebookPostText').value.trim();if(raw.length<20){$('facebookImportMessage').textContent='Paste the text of your Facebook post first.';return}
  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
