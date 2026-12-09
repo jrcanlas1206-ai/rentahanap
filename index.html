@@ -191,7 +191,7 @@ async function submitAuth(){
  try{
   if(authMode==='signup'){
    const name=$('authName').value.trim();if(!name){showMsg('authMessage','Please enter your full name.','err');return}
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone:$('authPhone').value.trim(),role:$('authRole').value}}});
+   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/',data:{full_name:name,phone:$('authPhone').value.trim(),role:$('authRole').value}}});
    if(error)throw error;
    if(data.session){currentUser=data.user;closeModal('accountModal');updateAccountUI();showMsg('postMessage','Account created. You can now submit a rental listing.');openModal('postModal')}
    else showMsg('authMessage','Account created. Please check your email for the confirmation link, then return here to log in.');
