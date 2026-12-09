@@ -254,8 +254,8 @@ async function refreshDashboard(){if(!currentUser)return;$('dashEmail').textCont
 }
 async function replyToInquiry(id){const reply=$('reply-'+id).value.trim();if(reply.length<2){alert('Please enter a reply.');return}const {error}=await supabase.from('inquiries').update({owner_reply:reply,status:'replied',replied_at:new Date().toISOString()}).eq('id',id);if(error)alert(error.message);else refreshDashboard()}
 async function markInquiryRead(id){const {error}=await supabase.from('inquiries').update({status:'read'}).eq('id',id);if(error)alert(error.message);else refreshDashboard()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modalback.show').forEach(m=>m.classList.remove('show'))});
-document.querySelectorAll('.modalback').forEach(back=>back.addEventListener('click',e=>{if(e.target===back)back.classList.remove('show')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('listingDetailModal')?.classList.contains('show'))closeListingDetail();else document.querySelectorAll('.modalback.show').forEach(m=>m.classList.remove('show'))}});
+document.querySelectorAll('.modalback').forEach(back=>back.addEventListener('click',e=>{if(e.target===back){if(back.id==='listingDetailModal')closeListingDetail();else back.classList.remove('show')}}));
 init();
 </script>
 </body></html>
