@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>ScamTrace Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">ST</div>
+      <p class="eyebrow">DIGITAL FORENSICS WORKSPACE</p>
+      <h1>ScamTrace <span>Intelligence</span></h1>
+      <p class="muted">Sign in with your existing Rentahanap-linked Supabase account. Access is restricted to approved administrators.</p>
+      <form id="login-form">
+        <label>Email address<input id="email" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+        <button class="primary-btn full" type="submit">Sign in securely <span>↗</span></button>
+        <p id="login-error" class="form-error" role="alert"></p>
+      </form>
+      <p class="tiny muted">Your password is sent directly to Supabase Auth. ScamTrace does not store it.</p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">ST</div><div><strong>ScamTrace</strong><small>INTELLIGENCE</small></div></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <button class="nav-item active" data-section="overview"><span>◫</span> Overview</button>
+      <button class="nav-item" data-section="evidence"><span>⌕</span> Evidence vault <b id="evidence-count">0</b></button>
+      <button class="nav-item" data-section="findings"><span>◈</span> Findings <b id="finding-count">0</b></button>
+      <button class="nav-item" data-section="entities"><span>◎</span> Entities & links</button>
+      <button class="nav-item" data-section="scans"><span>⌁</span> Scan history</button>
+      <div class="sidebar-bottom">
+        <div class="case-mini"><span class="live-dot"></span><div><small>ACTIVE CASE</small><strong>GRIDBOT-001</strong></div></div>
+        <button id="signout-btn" class="signout">↪ Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="crumb">INVESTIGATIONS <span>/</span> GRIDBOT-001</div><h2 id="page-title">Case overview</h2></div>
+        <div class="top-actions"><span class="secure-label">● PRIVATE WORKSPACE</span><div class="avatar" id="user-avatar">A</div></div>
+      </header>
+
+      <section id="overview-section" class="page-section">
+        <div class="case-heading">
+          <div><div class="eyebrow">CASE FILE · GRIDBOT-001</div><h1>Gridbot <span class="muted">/</span> grid-earn.com</h1><p class="muted">Initial public-source investigation · <a href="https://grid-earn.com/home" target="_blank" rel="noopener noreferrer">Open target website ↗</a></p></div>
+          <div class="case-status"><span class="status-dot"></span><div><small>CASE STATUS</small><strong id="case-status">Open</strong></div></div>
+        </div>
+
+        <div class="notice"><span class="notice-icon">i</span><div><strong>Evidence-first investigation</strong><p>Risk is currently unassessed. A suspicious indicator is a lead, not proof of fraud or identity. Record sources and confidence before drawing conclusions.</p></div></div>
+
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-label">RISK ASSESSMENT</div><div class="metric-value" id="risk-level">Unassessed</div><div class="metric-foot">No verdict has been assigned</div></article>
+          <article class="metric-card"><div class="metric-label">EVIDENCE ITEMS</div><div class="metric-value" id="metric-evidence">0</div><div class="metric-foot">Saved source records</div></article>
+          <article class="metric-card"><div class="metric-label">FINDINGS</div><div class="metric-value" id="metric-findings">0</div><div class="metric-foot">Items requiring review</div></article>
+          <article class="metric-card"><div class="metric-label">RELATED ENTITIES</div><div class="metric-value" id="metric-entities">0</div><div class="metric-foot">Publicly attributable records</div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel target-panel">
+            <div class="panel-head"><div><div class="eyebrow">PRIMARY TARGET</div><h3>Domain profile</h3></div><span class="tag neutral">Unverified</span></div>
+            <div class="domain-line"><div class="domain-icon">↗</div><div><strong>grid-earn.com</strong><small>https://grid-earn.com/home</small></div></div>
+            <div class="detail-list"><div><span>Domain role</span><strong>Primary target</strong></div><div><span>First recorded</span><strong id="domain-first-seen">—</strong></div><div><span>Registration</span><strong>Not yet verified</strong></div><div><span>Hosting / DNS</span><strong>Not yet verified</strong></div></div>
+            <button class="secondary-btn" data-go="evidence">＋ Add evidence</button>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><div class="eyebrow">INVESTIGATION LOG</div><h3>Latest activity</h3></div><span class="tag neutral">Live records</span></div>
+            <div id="activity-list" class="activity-list"><div class="empty-state">Loading case activity…</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="evidence-section" class="page-section hidden">
+        <div class="section-intro"><div><div class="eyebrow">SOURCE MANAGEMENT</div><h1>Evidence vault</h1><p class="muted">Preserve what was observed, where it came from, and when it was captured.</p></div></div>
+        <div class="panel form-panel">
+          <div class="panel-head"><div><div class="eyebrow">NEW RECORD</div><h3>Add evidence</h3></div><span class="tag green">Auditable</span></div>
+          <form id="evidence-form" class="form-grid">
+            <label>Evidence title<input name="title" required maxlength="180" placeholder="e.g. Public homepage captured"></label>
+            <label>Evidence type<select name="evidence_type"><option value="url">URL</option><option value="technical_observation">Technical observation</option><option value="third_party_report">Third-party report</option><option value="screenshot">Screenshot (add file reference in notes)</option><option value="registry_record">Registry record</option><option value="document">Document</option><option value="user_submission">User submission</option><option value="other">Other</option></select></label>
+            <label class="wide">Source URL<input name="source_url" type="url" placeholder="https://…"></label>
+            <label>Reliability<select name="reliability"><option value="unassessed">Not assessed</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+            <label>Observed at<input name="observed_at" type="datetime-local"></label>
+            <label class="wide">Description / notes<textarea name="description" rows="3" placeholder="What exactly did you observe? Keep facts separate from interpretation."></textarea></label>
+            <div class="wide form-actions"><button class="primary-btn" type="submit">Save evidence record ↗</button><span id="evidence-message" class="form-message"></span></div>
+          </form>
+        </div>
+        <div class="panel table-panel"><div class="panel-head"><h3>Saved evidence</h3><span id="evidence-total" class="tag neutral">0 records</span></div><div id="evidence-table" class="table-wrap"><div class="empty-state">No evidence has been recorded yet.</div></div></div>
+      </section>
+
+      <section id="findings-section" class="page-section hidden">
+        <div class="section-intro"><div><div class="eyebrow">ANALYSIS</div><h1>Findings</h1><p class="muted">Track leads and conclusions with explicit confidence and review status.</p></div></div>
+        <div class="panel form-panel">
+          <div class="panel-head"><div><div class="eyebrow">NEW ANALYTICAL NOTE</div><h3>Record a finding</h3></div><span class="tag neutral">Requires evidence</span></div>
+          <form id="finding-form" class="form-grid">
+            <label class="wide">Finding title<input name="title" required maxlength="180" placeholder="Describe the observed indicator"></label>
+            <label>Category<select name="category"><option value="registration">Registration</option><option value="hosting">Hosting</option><option value="payment">Payment</option><option value="business_identity">Business identity</option><option value="website_behavior">Website behavior</option><option value="reputation">Reputation</option><option value="victim_report">Victim report</option><option value="other">Other</option></select></label>
+            <label>Severity<select name="severity"><option value="informational">Informational</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+            <label>Confidence<select name="confidence"><option value="unverified">Unverified</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+            <label class="wide">Details<textarea name="details" rows="3" placeholder="Explain the observation and cite the supporting evidence record."></textarea></label>
+            <div class="wide form-actions"><button class="primary-btn" type="submit">Save finding ↗</button><span id="finding-message" class="form-message"></span></div>
+          </form>
+        </div>
+        <div id="findings-list" class="stack-list"><div class="empty-state">No findings recorded.</div></div>
+      </section>
+
+      <section id="entities-section" class="page-section hidden">
+        <div class="section-intro"><div><div class="eyebrow">ATTRIBUTION RESEARCH</div><h1>Entities & relationships</h1><p class="muted">Only document people, companies, and providers using public, attributable sources. Do not infer an operator from shared infrastructure alone.</p></div></div>
+        <div class="panel form-panel">
+          <div class="panel-head"><div><div class="eyebrow">PUBLIC RECORD</div><h3>Add an entity lead</h3></div></div>
+          <form id="entity-form" class="form-grid">
+            <label>Entity name<input name="display_name" required maxlength="180" placeholder="Name as shown in a public source"></label>
+            <label>Entity type<select name="entity_type"><option value="company">Company</option><option value="person">Person</option><option value="registrar">Registrar</option><option value="hosting_provider">Hosting provider</option><option value="payment_provider">Payment provider</option><option value="domain">Domain</option><option value="other">Other</option></select></label>
+            <label class="wide">Public reference URL<input name="public_reference_url" type="url" placeholder="https://official-registry.example/record"></label>
+            <label>Attribution status<select name="attribution_status"><option value="unverified">Unverified</option><option value="possible">Possible connection</option><option value="supported">Supported by evidence</option><option value="verified">Verified public record</option><option value="refuted">Connection refuted</option></select></label>
+            <label class="wide">Notes<textarea name="notes" rows="2" placeholder="Explain what the source establishes and what it does not establish."></textarea></label>
+            <div class="wide form-actions"><button class="primary-btn" type="submit">Save entity lead ↗</button><span id="entity-message" class="form-message"></span></div>
+          </form>
+        </div>
+        <div id="entities-list" class="stack-list"><div class="empty-state">No entities recorded.</div></div>
+      </section>
+
+      <section id="scans-section" class="page-section hidden">
+        <div class="section-intro"><div><div class="eyebrow">TECHNICAL COLLECTION</div><h1>Scan history</h1><p class="muted">Passive, read-only checks will be recorded here. No login attempts, exploitation, intrusive probing, or access to private systems.</p></div></div>
+        <div class="notice"><span class="notice-icon">i</span><div><strong>Collection tools are not connected yet</strong><p>The current MVP stores case records and evidence. Automated WHOIS, DNS, TLS, HTTP-header and reputation lookups will be added as server-side, rate-limited passive checks with a record of source and timestamp.</p></div></div>
+        <div class="panel table-panel"><div class="panel-head"><h3>Previous scans</h3></div><div id="scans-table" class="table-wrap"><div class="empty-state">No scan jobs have been run.</div></div></div>
+      </section>
+      <footer>SCAMTRACE INTELLIGENCE <span>·</span> PRIVATE INVESTIGATION WORKSPACE <span>·</span> ALL TIMES DISPLAYED IN YOUR LOCAL TIME</footer>
+    </main>
+  </div>
+</body>
+</html>
